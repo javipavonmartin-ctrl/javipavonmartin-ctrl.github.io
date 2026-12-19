@@ -82,3 +82,13 @@ body.ready #loading{opacity:0;pointer-events:none}
 
 [hidden]{display:none!important}
 .swap .face{display:grid;place-items:center;font-weight:1000;font-size:16px;color:#16324f}
+
+/* visible joystick with arrows (bottom-left) */
+#pad{left:max(84px,calc(env(safe-area-inset-left) + 84px));top:auto;bottom:max(24px,env(safe-area-inset-bottom));margin:0 0 0 -70px;width:140px;height:140px;opacity:.9;background:radial-gradient(circle,#ffffff38,#16324f40 72%);border:3px solid #ffffffcc;display:none}
+body.in-game #pad{display:block}
+#pad.on{opacity:1;border-color:#fff}
+#pad.float{bottom:auto}
+#knob{width:58px;height:58px;margin:-29px;background:radial-gradient(circle at 40% 35%,#ffffff,#d9ecff);border:3px solid #fff}
+#pad .ar{position:absolute;font-style:normal;color:#fff;font-size:18px;text-shadow:0 2px 4px #0006;line-height:1}
+#pad .u{top:8px;left:50%;transform:translateX(-50%)}#pad .d{bottom:8px;left:50%;transform:translateX(-50%)}
+#pad .l{left:9px;top:50%;transform:translateY(-50%)}#pad .r{right:9px;top:50%;transform:translateY(-50%)}

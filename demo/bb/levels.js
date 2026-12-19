@@ -10,7 +10,7 @@ export const WORLDS = [
   { id:'lava',    name:{es:'Volcán Chispa',en:'Spark Volcano'},   grass:0x8c5a6e, dirt:0x4a2c3a, sky:[0xff7a59,0xffd3a1], fog:0xf3b49a, prop:['Rock_2','Rock_1'], music:3, enemy:['Enemy','Frog','Bee'], hazard:['Hazard_Saw','Spikes'] },
   { id:'sky',     name:{es:'Castillo Nube',en:'Cloud Castle'},    grass:0xc9b8ff, dirt:0x8a79c9, sky:[0x6d6be0,0xf3d9ff], fog:0xe6dcff, prop:['Plant_Small','Bush'], music:5, enemy:['Bee','Enemy','Crab','Frog'], hazard:['Hazard_Saw','Spikes'] },
 ];
-export const LEVELS_PER_WORLD = 8;
+export const LEVELS_PER_WORLD = 15;
 
 function rng(seed){ let s = seed>>>0 || 1; return () => { s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
 
@@ -24,8 +24,9 @@ function rng(seed){ let s = seed>>>0 || 1; return () => { s = (s*1664525 + 10139
 // sign: {x,y,z,who,text}
 export function buildLevel(worldIndex, levelIndex){
   const W = WORLDS[worldIndex];
-  const n = worldIndex*LEVELS_PER_WORLD + levelIndex;           // 0..63
-  const diff = Math.min(1, n/56);                               // 0 easy .. 1 hard
+  const n = worldIndex*LEVELS_PER_WORLD + levelIndex;           // 0..119
+  const diff = Math.min(1, n/104);                              // 0 easy .. 1 hard
+  const early = Math.min(1, n/8);
   const r = rng(1000 + n*7919);
   const L = { world:worldIndex, level:levelIndex, ground:[], coins:[], gems:[], hearts:[], crates:[], enemies:[], hazards:[], bouncers:[], signs:[], goal:null, start:{x:0,y:0,z:0} };
   const T = 2; // tile size
@@ -35,7 +36,7 @@ export function buildLevel(worldIndex, levelIndex){
 
   // Start area
   let p = plat(5, 4); coinsAlong(p, 3);
-  const sections = 6 + Math.floor(levelIndex*0.75) + Math.floor(diff*4);
+  const sections = 6 + Math.floor(levelIndex*0.45) + Math.floor(diff*4);
   let gemsPlaced = 0;
   const firstLevel = n===0;
   const plan = [];

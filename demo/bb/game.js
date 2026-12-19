@@ -281,8 +281,13 @@ addEventListener('keydown', e => { keys[e.code] = true; if(e.code==='Space'){ e.
 addEventListener('keyup', e => { keys[e.code] = false; });
 const stick = { id:null, ox:0, oy:0 };
 const pad = $('pad'), knob = $('knob');
-$('touch').addEventListener('pointerdown', e => { if(stick.id!==null) return; stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; pad.style.left = e.clientX+'px'; pad.style.top = e.clientY+'px'; pad.classList.add('on'); $('touch').setPointerCapture(e.pointerId); });
-$('touch').addEventListener('pointermove', e => { if(e.pointerId!==stick.id) return; let dx = e.clientX-stick.ox, dy = e.clientY-stick.oy; const d = Math.hypot(dx,dy), R = 46; if(d>R){ dx*=R/d; dy*=R/d; } input.x = dx/R; input.z = dy/R; knob.style.transform = `translate(${dx}px,${dy}px)`; });
+function padCenter(){ const r = pad.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; }
+$('touch').addEventListener('pointerdown', e => { if(stick.id!==null) return; stick.id = e.pointerId;
+  // the joystick stays visible bottom-left; touching elsewhere on the left side also works (relative to the touch point)
+  const [cx, cy] = padCenter(); if(Math.hypot(e.clientX-cx, e.clientY-cy) < 110){ stick.ox = cx; stick.oy = cy; } else { stick.ox = e.clientX; stick.oy = e.clientY; }
+  pad.classList.add('on'); $('touch').setPointerCapture(e.pointerId); moveStick(e); });
+function moveStick(e){ let dx = e.clientX-stick.ox, dy = e.clientY-stick.oy; const d = Math.hypot(dx,dy), R = 50; if(d>R){ dx*=R/d; dy*=R/d; } input.x = Math.abs(dx)<6?0:dx/R; input.z = Math.abs(dy)<6?0:dy/R; knob.style.transform = `translate(${dx}px,${dy}px)`; }
+$('touch').addEventListener('pointermove', e => { if(e.pointerId!==stick.id) return; moveStick(e); });
 const endStick = e => { if(e.pointerId!==stick.id) return; stick.id = null; input.x = input.z = 0; knob.style.transform = ''; pad.classList.remove('on'); };
 $('touch').addEventListener('pointerup', endStick); $('touch').addEventListener('pointercancel', endStick);
 const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); fn(); });
@@ -438,12 +443,12 @@ function step(dt){
   // fell
   if(p.y < -16){ sfx('impact'); state.hearts--; if(state.hearts<=0) state.hearts = 3; updateHUD(); respawn(); hint(t('fell')); }
   // buddy follows the trail
-  trail.push({x:p.x, y:p.y, z:p.z, r:b.root.rotation.y, g:b.ground}); if(trail.length>40) trail.shift();
+  trail.push({x:p.x, y:p.y, z:p.z, r:b.root.rotation.y, g:b.ground, t:state.time}); while(trail.length>2 && state.time - trail[1].t > .28) trail.shift();
   const bud = bros[1-active], tp = trail[0];
   if(tp){ const target = new THREE.Vector3(tp.x - Math.cos(tp.r)*1.1, tp.y, tp.z + Math.sin(tp.r)*1.1);
     const dist = bud.root.position.distanceTo(target);
     if(dist > 10){ bud.root.position.copy(target); }
-    const before = bud.root.position.clone(); bud.root.position.lerp(target, Math.min(1, dt*6));
+    const before = bud.root.position.clone(); bud.root.position.lerp(target, Math.min(1, dt*(dist>3 ? 12 : 7)));
     const bv = before.distanceTo(bud.root.position)/dt;
     if(bv > .4){ bud.root.rotation.y = Math.atan2(bud.root.position.x-before.x, bud.root.position.z-before.z); }
     bud.play(bv>4.5 ? 'Run' : bv>.7 ? 'Walk' : (tp.g ? 'Idle' : 'Jump_Idle'), .2);
