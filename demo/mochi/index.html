@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#f6d9c8">
+<title>Mochi Merge Kitchen · Brobox Studio</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+  <section id="title" class="screen">
+    <div class="petals"></div>
+    <div class="tlogo"><small>BROBOX STUDIO</small><h1>Mochi<b>Merge</b></h1><em>KITCHEN</em></div>
+    <img class="momo bob" src="art/chef.png" alt="">
+    <div class="tmochis"><img src="art/mochi-0.webp"><img src="art/mochi-1.webp"><img src="art/mochi-2.webp"><img src="art/mochi-3.webp"><img src="art/mochi-4.webp"><img src="art/mochi-5.webp"></div>
+    <button id="playBtn" class="btn big" data-t="play">JUGAR</button>
+    <button id="soundBtn" class="round" aria-label="Sonido">♫</button>
+  </section>
+
+  <section id="map" class="screen hidden">
+    <header class="bar"><button id="mapBack" class="round">‹</button><div class="pill"><i>⭐</i><b id="mapStars">0</b></div><div class="pill"><i>🪙</i><b id="mapCoins">0</b></div></header>
+    <div id="worlds"></div>
+  </section>
+
+  <section id="play" class="screen hidden">
+    <div id="shop"><div id="shopBg"></div><div id="decor"></div><div id="customers"></div><div id="counter"></div></div>
+    <header class="bar top"><button id="pauseBtn" class="round">❚❚</button><div class="pill lvl"><b id="lvlName"></b></div><div class="pill"><span data-t="moves">Pasos</span> <b id="moves">0</b>/<b id="par">0</b></div></header>
+    <div id="boardWrap"><div id="board"></div><div id="fx"></div></div>
+    <div id="tutorial"></div>
+    <footer class="tools"><button id="undoBtn" class="tool"><i>↶</i><small data-t="undo">Deshacer</small></button><button id="hintBtn" class="tool"><i>🥄</i><small><span data-t="hint">Pista</span> <b id="spoons">0</b></small></button><button id="restartBtn" class="tool"><i>↻</i><small data-t="restart">Reiniciar</small></button></footer>
+  </section>
+
+  <div id="modal" class="hidden"><div class="card" id="card"></div></div>
+  <div id="toast"></div>
+  <div id="loading"><img src="art/chef.png" class="momo bob"><div class="bar2"><i id="lb"></i></div></div>
+</div>
+<script src="audio.js?v=1"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+</body></html>
