@@ -27,7 +27,15 @@ addEventListener('resize', resize);
 
 // ---------- assets ----------
 const loader = new GLTFLoader(); const ASSETS = {};
-const NEEDED = ['Kid','Dad','ShibaInu','Bed_King','Door_1','Window_Large1','Light_Floor1','Couch_Medium1','Bookshelf','Table_RoundSmall','Drawer_1','Houseplant_2','Kitchen_Fridge','Kitchen_2Drawers','Chair_1','NightStand_1','Shelf_Small1','Trashcan_Small1','Houseplant_5'];
+const THEME = {
+  living:  { furn:['Couch_Small1','Bookshelf','Table_RoundSmall','Houseplant_2','Drawer_1','Fireplace','Houseplant_7','Shelf_Small1'], bed:['Couch_Medium1',2.6,.55], deco:['Window_Large1','Curtains_Double'], bg:0x2b2350, pat:'boards' },
+  kitchen: { furn:['Kitchen_Fridge','Kitchen_Oven','Kitchen_Sink','Kitchen_2Drawers','Table_RoundLarge','Stool','Chair_1','Kitchen_Cabinet1'], bed:['Couch_Small1',2.0,.5], deco:['Window_Large1'], bg:0x1f3a3a, pat:'checker' },
+  bedroom: { furn:['NightStand_1','Drawer_3','Bookshelf','Houseplant_5','Shelf_Small1','Chair_1','Light_Floor1','Bed_Single'], bed:['Bed_King',2.9,.55], deco:['Window_Large1','Curtains_Double'], bg:0x1e1b3f, pat:'boards' },
+  bath:    { furn:['Bathroom_Sink','Bathroom_Toilet','Bathroom_WashingMachine','Trashcan_Small1','Houseplant_2','Shelf_Small1','Drawer_1','Bathroom_Towel'], bed:['Bathroom_Bathtub',2.6,.45], deco:['Window_Large1'], bg:0x163049, pat:'tiles' },
+  garden:  { furn:['Bush_1','Plant_1','Rock_1','Flowers','CommonTree_1','Grass','Houseplant_7','Cube_Crate'], bed:['Couch_Small1',2.0,.5], deco:[], bg:0x14243f, pat:'grass' },
+  attic:   { furn:['Cube_Crate','Shelf_Large','Drawer_3','Bed_Bunk','Trashcan_Small1','Chair_1','Houseplant_5','Bookshelf'], bed:['Bed_King',2.9,.55], deco:['Window_Large1'], bg:0x2a1d16, pat:'boards' },
+};
+const NEEDED = [...new Set(['Kid','ShibaInu','Door_1','Light_Floor1','Light_Chandelier', ...Object.values(THEME).flatMap(T => [...T.furn, T.bed[0], ...T.deco])])];
 async function loadAssets(onP){ let d = 0; await Promise.all(NEEDED.map(async n => { ASSETS[n] = await loader.loadAsync('models/'+n+'.glb'); onP(++d/NEEDED.length); }));
   for(const k in ASSETS) ASSETS[k].scene.traverse(o => { if(o.isMesh){ o.name = (o.name||'m')+'__mesh'; o.castShadow = true; o.receiveShadow = true; } }); }
 const _box = new Map();
@@ -67,32 +75,47 @@ function buildRoom(i){
   group = new THREE.Group(); scene.add(group); itemObjs = []; tileMeshes = []; hintMarks = [];
   const D = DATA[i], R = ROOMS[Math.floor(i/LEVELS_PER_ROOM)];
   L = { grid: D.g.map(r => [...r].map(Number)), items: D.i.map(([x,y,k]) => ({x,y,k})), start:{x:D.s[0],y:D.s[1]}, exit:{x:D.e[0],y:D.e[1]}, dadX:D.d, props:D.p, snore:{cycle:D.sn[0],loud:D.sn[1]}, par:D.par, room:R };
-  scene.background = new THREE.Color(R.id==='garden' ? 0x1d3b5a : 0x2b2350);
-  hemi.color.set(R.light);
+  const TH = THEME[R.id], li = i%LEVELS_PER_ROOM, tod = li<4 ? 0 : li<8 ? 1 : 2; // evening / night / dawn
+  const TOD = [ { bg:TH.bg, hemi:R.light, sky:0x3a2f6b, sun:0xffc98a, sunI:2.2, hemiI:1.5 }, { bg:0x0d1230, hemi:0x9fb4ff, sky:0x0b1030, sun:0x8fa8ff, sunI:1.0, hemiI:.95 }, { bg:0x3d2a4f, hemi:0xffd2e0, sky:0xff9fb8, sun:0xffd0b0, sunI:2.4, hemiI:1.4 } ][tod];
+  scene.background = new THREE.Color(TOD.bg); hemi.color.set(TOD.hemi); hemi.intensity = TOD.hemiI; sun.color.set(TOD.sun); sun.intensity = TOD.sunI; lamp.intensity = tod===1 ? 14 : 6;
   // floor tiles
   const tileGeo = new THREE.BoxGeometry(.98, .12, .98);
   const matFor = c => c===1 ? new THREE.MeshStandardMaterial({ color:R.wood, roughness:.8 }) : c===2 ? new THREE.MeshStandardMaterial({ color:R.rug, roughness:1 }) : new THREE.MeshStandardMaterial({ color:R.floor, roughness:.9 });
   const mats = [matFor(0), matFor(1), matFor(2)];
   const plankLine = new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:.25 });
-  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c = L.grid[y][x]; const m = new THREE.Mesh(tileGeo, mats[c===9?0:c]); m.position.set(cx(x), -.06, cz(y)); m.receiveShadow = true; group.add(m); tileMeshes.push(m); m.userData.tile = [x,y];
+  const alt = new THREE.MeshStandardMaterial({ color:new THREE.Color(R.floor).offsetHSL(0,0,TH.pat==='checker'?-.28:TH.pat==='tiles'?-.08:-.05), roughness:.9 });
+  const grassMats = TH.pat==='grass' ? [0,1,2].map(k => new THREE.MeshStandardMaterial({ color:new THREE.Color(R.floor).offsetHSL(0,0,(k-1)*.05), roughness:1 })) : null;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const c = L.grid[y][x]; let mm = mats[c===9?0:c]; if(c===0||c===9){ if(TH.pat==='checker'||TH.pat==='tiles') mm = (x+y)%2 ? alt : mats[0]; else if(TH.pat==='grass') mm = grassMats[(x*7+y*3)%3]; else if(TH.pat==='boards') mm = (x%2) ? alt : mats[0]; }
+    const m = new THREE.Mesh(tileGeo, mm); m.position.set(cx(x), -.06, cz(y)); m.receiveShadow = true; group.add(m); tileMeshes.push(m); m.userData.tile = [x,y];
     if(c===1) for(let k=-1;k<=1;k++){ const ln = new THREE.Mesh(new THREE.PlaneGeometry(.96,.015), plankLine); ln.rotation.x = -Math.PI/2; ln.position.set(cx(x), .005, cz(y)+k*.3); group.add(ln); }
     if(c===2){ const fr = new THREE.Mesh(new THREE.RingGeometry(.4,.46,4,1), new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.35 })); fr.rotation.set(-Math.PI/2, 0, Math.PI/4); fr.position.set(cx(x), .006, cz(y)); group.add(fr); } }
   // walls
   const wallM = new THREE.MeshStandardMaterial({ color:R.wall, roughness:.95 });
-  const back = new THREE.Mesh(new THREE.BoxGeometry(W+.4, 2.2, .2), wallM); back.position.set(0, 1.1, cz(0)-.6); back.receiveShadow = true; group.add(back);
-  for(const s of [-1,1]){ const side = new THREE.Mesh(new THREE.BoxGeometry(.2, 1.0, H+.2), wallM); side.position.set(s*(W/2+.1), .5, 0); side.receiveShadow = true; group.add(side); }
+  if(TH.pat==='grass'){ const fm = new THREE.MeshStandardMaterial({ color:0xf5e6c8 }); for(let k=0;k<=W;k++){ const pst = new THREE.Mesh(new THREE.BoxGeometry(.12,.9,.12), fm); pst.position.set(cx(k)-.5, .45, cz(0)-.6); group.add(pst); } const rail = new THREE.Mesh(new THREE.BoxGeometry(W+.2,.08,.06), fm); rail.position.set(0,.65,cz(0)-.6); group.add(rail); const rail2 = rail.clone(); rail2.position.y = .3; group.add(rail2);
+    for(const s of [-1,1]) for(let k=0;k<3;k++){ const tr = propModel('CommonTree_1', 1.6); tr.scale.multiplyScalar(1.8); tr.position.set(s*(W/2+1.2), 0, cz(k*3)); group.add(tr); }
+    const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({length:600},(_,k)=> k%3===1 ? 4+Math.random()*6 : k%3===0 ? (Math.random()-.5)*30 : -8-Math.random()*6),3)), new THREE.PointsMaterial({ color:0xffffff, size:.08 })); group.add(stars);
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(.7,24,16), new THREE.MeshBasicMaterial({ color:0xfff6d0 })); moon.position.set(3.5, 6, -9); group.add(moon); }
+  else { const back = new THREE.Mesh(new THREE.BoxGeometry(W+.4, 2.2, .2), wallM); back.position.set(0, 1.1, cz(0)-.6); back.receiveShadow = true; group.add(back);
+    for(const s of [-1,1]){ const side = new THREE.Mesh(new THREE.BoxGeometry(.2, 1.0, H+.2), wallM); side.position.set(s*(W/2+.1), .5, 0); side.receiveShadow = true; group.add(side); }
+    const skirt = new THREE.Mesh(new THREE.BoxGeometry(W+.4, .14, .24), new THREE.MeshStandardMaterial({ color:new THREE.Color(R.wall).offsetHSL(0,0,-.25) })); skirt.position.set(0,.07,cz(0)-.55); group.add(skirt);
+    // picture frames
+    const fc = [0xef4444,0x3b82f6,0x22c55e,0xf59e0b,0xa855f7]; for(let k=0;k<2;k++){ const fx = (k? -1:1)*(1.2+((i*7+k*3)%3)*.4); const fr = new THREE.Mesh(new THREE.BoxGeometry(.55,.42,.05), new THREE.MeshStandardMaterial({ color:0x6b4a2b })); fr.position.set(fx, 1.45, cz(0)-.48); const pic = new THREE.Mesh(new THREE.PlaneGeometry(.45,.32), new THREE.MeshStandardMaterial({ color:fc[(i+k)%5] })); pic.position.z = .03; fr.add(pic); group.add(fr); }
+    if(R.id==='attic') for(let k=0;k<2;k++){ const beam = new THREE.Mesh(new THREE.BoxGeometry(W+.4,.18,.18), new THREE.MeshStandardMaterial({ color:0x5b3a22 })); beam.position.set(0, 2.05-k*.9, cz(0)-.42); group.add(beam); }
+    if(R.id==='bath'){ const tileW = new THREE.Mesh(new THREE.PlaneGeometry(W+.3, .9), new THREE.MeshStandardMaterial({ color:0xbfe6ee })); tileW.position.set(0,.45,cz(0)-.49); group.add(tileW); }
+    const ch = propModel('Light_Chandelier', .8); ch.position.set(0, 2.1, cz(2)); if(R.id!=='bath') group.add(ch); }
   const base = new THREE.Mesh(new THREE.BoxGeometry(W+.6, .3, H+.6), new THREE.MeshStandardMaterial({ color:0x3b2f5c })); base.position.y = -.27; group.add(base);
-  const win = propModel('Window_Large1', 1.6); win.position.set(cx(L.dadX)+2.6*(L.dadX<3?1:-1), .7, cz(0)-.48); group.add(win);
+  if(TH.deco.includes('Window_Large1')){ const win = propModel('Window_Large1', 1.6); win.position.set(cx(L.dadX)+2.6*(L.dadX<3?1:-1), .7, cz(0)-.48); group.add(win); const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.3,1), new THREE.MeshBasicMaterial({ color:TOD.sky })); sky.position.set(win.position.x, 1.25, cz(0)-.5); group.add(sky);
+    if(TH.deco.includes('Curtains_Double')){ const cu = propModel('Curtains_Double', 1.9); cu.position.set(win.position.x, .55, cz(0)-.42); group.add(cu); } }
   // door at exit (side wall)
   const door = propModel('Door_1', .9); const ds = L.exit.x===0 ? -1 : 1; door.position.set(ds*(W/2+.02), 0, cz(L.exit.y)); door.rotation.y = -ds*Math.PI/2; group.add(door);
   const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(.9,.9), new THREE.MeshBasicMaterial({ color:0x86efac, transparent:true, opacity:.0 })); exitGlow.rotation.x = -Math.PI/2; exitGlow.position.set(cx(L.exit.x), .01, cz(L.exit.y)); group.add(exitGlow); L.exitGlow = exitGlow;
   // furniture
-  for(const [x,y,m,r] of L.props){ const p = propModel(m, .92); p.position.set(cx(x), 0, cz(y)); p.rotation.y = r*Math.PI/2; group.add(p); }
-  const fl = propModel('Light_Floor1', .6); fl.position.set(cx(W-1)+.2, 0, cz(0)+.1); group.add(fl);
+  for(const [x,y,m,r] of L.props){ const mi = Math.abs([...m].reduce((a,ch)=>a*31+ch.charCodeAt(0),x*7+y))%TH.furn.length; const p = propModel(TH.furn[mi], .92); p.position.set(cx(x), 0, cz(y)); p.rotation.y = r*Math.PI/2; group.add(p); }
+  if(TH.pat!=='grass'){ const fl = propModel('Light_Floor1', .6); fl.position.set(cx(W-1)+.2, 0, cz(0)+.1); group.add(fl); }
   lamp.position.set(cx(W-1), 1.6, cz(0)+.6); lamp.color.set(R.light);
   // dad in bed
-  const bed = propModel('Bed_King', 2.9); bed.position.set(cx(L.dadX), 0, cz(0)-.15); bed.rotation.y = Math.PI/2; group.add(bed);
-  dad = new THREE.Group(); dad.position.set(cx(L.dadX), .55, cz(0)-.1); group.add(dad);
+  const [bm, bf, by] = TH.bed; const bed = propModel(bm, bf); bed.position.set(cx(L.dadX), 0, cz(0)-.15); bed.rotation.y = bm.startsWith('Couch')||bm.startsWith('Bathroom') ? 0 : Math.PI/2; group.add(bed);
+  dad = new THREE.Group(); dad.position.set(cx(L.dadX), by, cz(0)-.1); group.add(dad);
   const skin = new THREE.MeshStandardMaterial({ color:0xf2c29b, roughness:.7 }), dark = new THREE.MeshBasicMaterial({ color:0x2b1d14 });
   const head = new THREE.Group(); head.position.set(-.95, .32, 0); dad.add(head);
   const hd = new THREE.Mesh(new THREE.SphereGeometry(.3, 24, 18), skin); hd.scale.set(1,1,.95); head.add(hd);
