@@ -13,6 +13,31 @@ const tracks=[
  {"title": "Cielo de campeones", "style": "Fanfarria pop", "bpm": 126, "voice": "synth", "chords": [[62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79]], "mel": ["81 . 86 . 85 86 88 .", "86 . 81 . 78 . 81 .", "81 . 86 . 85 86 90 .", "88 . 86 85 83 . . .", "90 . 88 90 93 . 90 .", "88 . 86 88 90 . 86 .", "90 . 88 90 93 . 95 .", "93 91 90 88 86 . 86 ."]}
 ];
 tracks.forEach(s=>s.mel=s.mel.map(b=>b.split(' ').map(n=>n==='.'?null:+n)));
+// ---- per-game composer: each game gets its own original soundtrack from its seed ----
+(function(){const SEED=typeof window!=='undefined'&&window.BROBOX_MUSIC_SEED;if(!SEED)return;
+ let x=(SEED*2654435761)>>>0||7;const r=()=>{x^=x<<13;x>>>=0;x^=x>>17;x^=x<<5;x>>>=0;return x/4294967296},pick=a=>a[Math.floor(r()*a.length)];
+ const MODES=[[0,2,4,5,7,9,11],[0,2,4,5,7,9,11],[0,2,3,5,7,8,10],[0,2,3,5,7,9,10],[0,2,4,5,7,9,10]];
+ const PROGS=[[0,4,5,3],[0,5,3,4],[5,3,0,4],[0,3,4,4],[0,2,3,4],[3,4,2,5],[0,3,0,4],[5,4,3,4],[0,4,3,4],[3,0,4,5]];
+ const RHY=['x.xx.x.x','x.x.xx..','xx.x.xx.','x..x..x.','x.xxx.x.','x.x.x.xx','xx.xx.x.','x...x.xx'];
+ const VOICES=['pluck','chip','reed','glass','synth','brass','strings'];
+ const NAMES=['Melodía','Aventura','Paseo','Fiesta','Brisa','Ritmo','Sueño','Carrera'];
+ const out=[];
+ for(let t=0;t<8;t++){
+  const mode=pick(MODES),root=55+Math.floor(r()*12),bpm=100+Math.floor(r()*42),voice=pick(VOICES),groove=Math.floor(r()*4),bass=Math.floor(r()*3);
+  const pv=pick(PROGS),pc=pick(PROGS);
+  const sc=d=>{const o=Math.floor(d/7),k=((d%7)+7)%7;return root+mode[k]+12*o};
+  const chord=d=>[sc(d)-12,sc(d+2)-12,sc(d+4)-12,sc(d)];
+  const mkMotif=(dense)=>{const rh=pick(RHY);const m=[];let off=pick([0,2,4]);for(let i=0;i<8;i++){if(rh[i]==='x'||(dense&&r()<.25)){m.push(off);off+=pick([-2,-1,1,1,2,0,-1,3]);off=Math.max(-2,Math.min(7,off))}else m.push(null)}return m};
+  const A=mkMotif(false),B=mkMotif(false),C=mkMotif(true),D=mkMotif(true);
+  const vary=(m)=>m.map(v=>v===null?null:v+(r()<.3?pick([-1,1]):0));
+  const bars=[A,vary(A),A,B,C,vary(C),C,D],degs=[...pv,...pc];
+  const hi=[7,7,7,7,9,9,9,9];
+  const mel=bars.map((m,b)=>m.map((v,i)=>{if(v===null)return null;if(b%4===3&&i>=5)return i===5?sc(degs[b]+hi[b]):null;return sc(degs[b]+v+hi[b])}));
+  out.push({title:pick(NAMES)+' '+(t+1),style:'original',bpm,voice,groove,bass,chords:degs.map(chord),mel});
+ }
+ tracks.length=0;out.forEach(o=>tracks.push(o));
+})();
+
 const freq=n=>440*Math.pow(2,(n-69)/12);
 const voice={
  pluck:{wave:'triangle',cut:3400,a:.009,partial:2,extra:.16},reed:{wave:'triangle',cut:2100,a:.035,partial:3,extra:.13},
@@ -45,11 +70,12 @@ function hiss(when,dur,amp,cut,type='highpass',bus=fxBus){
 }
 function lead(n,when,dur,amp,kind,bus){const v=voice[kind],f=freq(n);tone(f,when,dur,amp,v.wave,bus,v);tone(f*v.partial,when,dur*.64,amp*v.extra,'sine',bus,{a:.012});if(kind==='glass'||kind==='strings')tone(f,when+.16,dur*.75,amp*.19,'sine',bus,{a:.03})}
 function percussion(s,i,w,ch,bus){
- // four-on-the-floor kick, clap on 2 and 4, offbeat hats; chorus adds 16th hats
- if(i%2===0)tone(110,w,.2,.17,'sine',bus,{slide:42,a:.004});
- if(i===2||i===6){hiss(w,.13,ch?.07:.05,1500,'bandpass',bus);tone(190,w,.07,.03,'triangle',bus,{slide:120})}
- if(i%2===1)hiss(w,.05,.032,7000,'highpass',bus);
- if(ch&&i%2===0)hiss(w+60/s.bpm/4,.035,.018,8000,'highpass',bus);
+ const g=s.groove||0,sub=60/s.bpm/2;
+ if(g===0){if(i%2===0)tone(110,w,.2,.17,'sine',bus,{slide:42,a:.004});if(i===2||i===6){hiss(w,.13,ch?.07:.05,1500,'bandpass',bus);tone(190,w,.07,.03,'triangle',bus,{slide:120})}if(i%2===1)hiss(w,.05,.032,7000,'highpass',bus)}
+ else if(g===1){if(i===0||i===5)tone(105,w,.24,.18,'sine',bus,{slide:40,a:.004});if(i===4){hiss(w,.18,ch?.08:.06,1300,'bandpass',bus);tone(200,w,.08,.035,'triangle',bus,{slide:110})}hiss(w,.04,.024,7500,'highpass',bus)}
+ else if(g===2){if(i===0||i===4)tone(100,w,.2,.18,'sine',bus,{slide:40,a:.004});if(i===3||i===6)hiss(w,.1,ch?.07:.05,1700,'bandpass',bus);if(i%2===1)hiss(w,.04,.028,8000,'highpass',bus)}
+ else {if(i===0||i===3||i===6)tone(115,w,.18,.15,'sine',bus,{slide:45,a:.004});if(i===2||i===6)hiss(w,.12,.06,1600,'bandpass',bus);hiss(w+(i%2?sub*.25:0),.04,.03,6500,'highpass',bus)}
+ if(ch&&i%2===0)hiss(w+sub/2,.035,.018,8000,'highpass',bus);
 }
 function sequence(s,j,w,bus){
  const sub=60/s.bpm/2,nb=s.mel.length,bar=Math.floor(j/8)%nb,i=j%8,c=s.chords[bar%s.chords.length],mel=s.mel[bar][i],ch=bar>=nb/2;
@@ -58,7 +84,7 @@ function sequence(s,j,w,bus){
  // pumping chord stabs on offbeats
  if(i%2===1)for(let n of c.slice(0,3))tone(freq(n),w,sub*.8,ch?.022:.016,'sawtooth',bus,{a:.01,cut:1600});
  // octave bass on eighths
- tone(freq(c[0]-24+(i%2?12:0)),w,sub*.9,.08,'triangle',bus,{cut:900,a:.006});
+ {const bm=s.bass||0;if(bm===0)tone(freq(c[0]-24+(i%2?12:0)),w,sub*.9,.08,'triangle',bus,{cut:900,a:.006});else if(bm===1){if(i%2===0)tone(freq((i%4?c[2]:c[0])-24),w,sub*1.6,.09,'triangle',bus,{cut:800,a:.006})}else if(i===0||i===3||i===6)tone(freq(c[0]-24),w,sub*1.3,.1,'sine',bus,{cut:700,a:.01})}
  // sparkle arpeggio in the chorus
  if(ch)tone(freq(c[[0,1,2,3,2,1,2,3][i]]+12),w,sub*.6,.02,'sine',bus,{a:.004});
  percussion(s,i,w,ch,bus);
