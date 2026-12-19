@@ -25,7 +25,7 @@ function boot(){
  const root=typeof window!=='undefined'?window:null,AC=root&&(root.AudioContext||root.webkitAudioContext);
  if(!AC)return false;
  try{
- ctx=new AC();master=ctx.createGain();master.gain.value=.64;
+ ctx=new AC();master=ctx.createGain();master.gain.value=1.0;
  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=3.5;master.connect(comp);comp.connect(ctx.destination);
  fxBus=ctx.createGain();fxBus.gain.value=.55;fxBus.connect(master);
  noise=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.65),ctx.sampleRate);let arr=noise.getChannelData(0),seed=71;for(let i=0;i<arr.length;i++){seed=(seed*1664525+1013904223)>>>0;arr[i]=seed/2147483648-1}
@@ -59,7 +59,7 @@ function arrangement(s,j){
 function sequence(s,j,w,bus){
  let {bar,i,c,sub,mel}=arrangement(s,j),dur=sub*(s.voice==='glass'||s.voice==='strings'?1.65:1.04);
  // Resolve sustained tones into the next harmonic phrase, not a short repeating scale.
- if(mel!==null)lead(mel,w,dur,.075,s.voice,bus);
+ if(mel!==null)lead(mel,w,dur,.11,s.voice,bus);
  if(i===0){for(let n of c.slice(0,3))tone(freq(n),w,sub*7.7,.021,'triangle',bus,{a:.18,cut:1050});}
  let bassPlay=s.bass==='drive'?i%2===0:i===0||i===4||s.bass==='wood'&&i===6;
  if(bassPlay){let n=c[i===4||i===6?2:0]-24;tone(freq(n),w,sub*(s.bass==='soft'?3.65:1.48),s.bass==='drive'?.083:.063,s.bass==='drive'?'triangle':'sine',bus,{cut:730,a:.018})}
@@ -70,7 +70,7 @@ function sequence(s,j,w,bus){
 }
 function newBus(){
  if(musicBus){let old=musicBus;old.gain.cancelScheduledValues(ctx.currentTime);old.gain.setTargetAtTime(.0001,ctx.currentTime,.075);setTimeout(()=>{try{old.disconnect()}catch{}},900)}
- musicBus=ctx.createGain();musicBus.gain.value=.0001;musicBus.gain.setTargetAtTime(.66,ctx.currentTime,.10);musicBus.connect(master);step=0;next=ctx.currentTime+.055;
+ musicBus=ctx.createGain();musicBus.gain.value=.0001;musicBus.gain.setTargetAtTime(1.0,ctx.currentTime,.10);musicBus.connect(master);step=0;next=ctx.currentTime+.055;
 }
 function schedule(){
  if(!enabled||!ctx||ctx.state!=='running')return;
@@ -81,7 +81,7 @@ function enable(value){
  enabled=!!value;
  if(!enabled){if(timer)clearInterval(timer);timer=null;if(master&&ctx){master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.0001,ctx.currentTime,.035)}return false}
  if(!boot()){enabled=false;return false}
- ctx.resume().catch(()=>{});master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.64,ctx.currentTime,.045);
+ ctx.resume().catch(()=>{});master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(1.0,ctx.currentTime,.045);
  if(!timer){newBus();schedule();timer=setInterval(schedule,55)}return true;
 }
 function setWorld(index){selected=index;if(enabled&&ctx)newBus()}
@@ -105,3 +105,14 @@ function effect(kind,hero=0){
 return {tracks,arrangement,enable,setWorld,effect,get active(){return enabled},get world(){return selected}};
 })();
 if(typeof module!=='undefined')module.exports=BroAudio;
+
+// iPhone: Web Audio is muted by the silent switch unless an HTML media element is playing.
+// A looping silent <audio> started on the first touch moves audio to the "playback" category.
+(function(){ if(typeof document==='undefined') return; let done=false;
+  function wav(){ const n=4410, b=new ArrayBuffer(44+n*2), v=new DataView(b); const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,44100,true);v.setUint32(28,88200,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    return URL.createObjectURL(new Blob([b],{type:'audio/wav'})); }
+  window.__unlock=function(){ if(done) return; done=true; try{ const a=document.createElement('audio'); a.src=wav(); a.loop=true; a.setAttribute('playsinline',''); a.volume=0.01; a.play().catch(()=>{}); window.__silentAudio=a; }catch(e){}
+    try{ if(BroAudio.active) BroAudio.enable(true); }catch(e){} };
+  addEventListener('pointerdown', window.__unlock, {capture:true}); addEventListener('touchend', window.__unlock, {capture:true});
+})();

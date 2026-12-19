@@ -55,6 +55,6 @@ addEventListener('error',function(e){__bbErr('Error: '+(e.message||e)+' '+(e.fil
 addEventListener('unhandledrejection',function(e){__bbErr('Error: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});
 setTimeout(function(){if(!document.body.classList.contains('ready'))__bbErr('No cargó en 25 s. Navegador: '+navigator.userAgent)},25000);
 </script>
-<script src="audio.js"></script>
+<script src="audio.js?v=2"></script>
 <script type="module" src="game.js"></script>
 </body></html>
