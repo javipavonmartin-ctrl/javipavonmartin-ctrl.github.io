@@ -202,7 +202,7 @@ function openMap(){ mode = 'map'; show('mapScreen'); renderMap(); }
 function renderMap(){ $('mapWorldName').textContent = roomName(mapRoom); $('mapCoins').textContent = save.cookies; const tabs = $('worldTabs'); tabs.innerHTML = '';
   ROOMS.forEach((R,i) => { const locked = i*LEVELS_PER_ROOM >= save.unlocked; const b = document.createElement('button'); b.className = 'wtab'+(i===mapRoom?' sel':'')+(locked?' locked':''); b.style.setProperty('--c','#'+new THREE.Color(R.rug).getHexString()); b.innerHTML = `<b>${i+1}</b><span>${roomName(i)}</span>`; b.onclick = () => { if(!locked){ mapRoom = i; renderMap(); } }; tabs.appendChild(b); });
   const grid = $('levelGrid'); grid.innerHTML = ''; for(let l=0;l<LEVELS_PER_ROOM;l++){ const i = mapRoom*LEVELS_PER_ROOM+l, locked = i >= save.unlocked, s = save.stars['L'+i]||0; const b = document.createElement('button'); b.className = 'lvl'+(locked?' locked':''); b.innerHTML = locked ? '🔒' : `<b>${l+1}</b><small>${'★'.repeat(s)}${'☆'.repeat(3-s)}</small>`; b.onclick = () => { if(!locked) startLevel(i); }; grid.appendChild(b); } }
-function startLevel(i){ curI = i; buildRoom(i); mode = 'play'; show('hud'); if(soundOn && A){ if(!A.active) A.enable(true); A.setWorld(L.room.music); }
+function startLevel(i){ curI = i; buildRoom(i); mode = 'play'; show('hud'); if(soundOn && A){ if(!A.active) A.enable(true); const tod = Math.floor((i%LEVELS_PER_ROOM)/4); A.setWorld((L.room.music + tod*3) % 8); }
   $('bannerB').textContent = t('level')+' '+(i%LEVELS_PER_ROOM+1); $('bannerA').textContent = roomName(Math.floor(i/LEVELS_PER_ROOM)); const bn = $('banner'); bn.classList.remove('show'); void bn.offsetWidth; bn.classList.add('show');
   setTimeout(() => hint(i===0 ? t('tip1') : i===1 ? t('tip2') : t('tagline')), 1600); }
 
