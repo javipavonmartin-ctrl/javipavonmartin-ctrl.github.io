@@ -7,6 +7,7 @@
 </head><body>
 <canvas id="world"></canvas>
 <div id="touch"></div>
+<div id="pad"><i class="ar u">▲</i><i class="ar d">▼</i><i class="ar l">◀</i><i class="ar r">▶</i><div id="knob"></div></div>
 <section id="hud" class="screen hidden">
   <div class="top">
     <div class="pill"><span id="hearts"></span></div>
@@ -15,7 +16,7 @@
     <div class="pill lvlpill"><b id="lvl">1-1</b></div>
     <button id="pauseBtn" class="round">❚❚</button>
   </div>
-  <button id="puff" class="puffbtn"><span>✸</span><b data-t="puff">HINCHAR</b></button>
+  <button id="puff" class="puffbtn"><span>✦</span><b data-t="puff">LUZ</b></button>
   <div id="hint"></div>
   <div id="banner"><small id="bannerB"></small><b id="bannerA"></b></div>
 </section>
@@ -38,6 +39,6 @@ addEventListener('error',function(e){__bbErr('Error: '+(e.message||e)+' '+(e.fil
 addEventListener('unhandledrejection',function(e){__bbErr('Error: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});
 setTimeout(function(){if(!document.body.classList.contains('ready'))__bbErr('No cargó en 25 s. Navegador: '+navigator.userAgent)},25000);
 </script>
-<script src="audio.js?v=2"></script>
+<script src="audio.js?v=4"></script>
 <script type="module" src="game.js"></script>
 </body></html>

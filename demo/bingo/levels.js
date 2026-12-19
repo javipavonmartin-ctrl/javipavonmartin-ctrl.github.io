@@ -6,8 +6,8 @@ export const WORLDS = [
   { id:'ice',    water:[0xa8e6ff,0x3d7fb8], fog:0x86c4ec, sand:0xeef6ff, coral:[0xbbdefb,0xe1f5fe,0x90caf9,0xffffff], music:2, light:1.05, foes:['Swordfish','Piranha'], food:['Tetra','Goldfish'] },
   { id:'vents',  water:[0xff9e6b,0x5a2a4a], fog:0x8a4a5a, sand:0x7a5a5a, coral:[0xff7043,0xffca28,0xff8a65,0xd84315], music:3, light:.8, foes:['Lionfish','Shark','Piranha'], food:['RoyalGramma','Goldfish'] },
   { id:'lagoon', water:[0xffb3d9,0x6a4fb3], fog:0xb377c9, sand:0xffe0f0, coral:[0xff80ab,0xea80fc,0xffd180,0x84ffff], music:4, light:1.0, foes:['Swordfish','Lionfish','Piranha'], food:['Tetra','RoyalGramma'] },
-  { id:'abyss',  water:[0x2a4a8a,0x05091c], fog:0x0b1a3a, sand:0x3a3f5a, coral:[0x00e5ff,0x76ff03,0xea80fc,0x40c4ff], music:5, light:.45, foes:['Anglerfish','Shark','Piranha'], food:['Tetra','Goldfish'] },
-  { id:'ruins',  water:[0x9b8cff,0x2b1f6b], fog:0x5a4aa8, sand:0xcfc2ff, coral:[0xffd54f,0xb39ddb,0x80cbc4,0xff8a80], music:7, light:.9, foes:['Shark','Swordfish','Anglerfish','Lionfish'], food:['RoyalGramma','Goldfish','Tetra'] },
+  { id:'abyss',  water:[0x2a4a8a,0x05091c], fog:0x0b1a3a, sand:0x3a3f5a, coral:[0x00e5ff,0x76ff03,0xea80fc,0x40c4ff], music:5, light:.45, foes:['Shark','Piranha','Lionfish'], food:['Tetra','Goldfish'] },
+  { id:'ruins',  water:[0x9b8cff,0x2b1f6b], fog:0x5a4aa8, sand:0xcfc2ff, coral:[0xffd54f,0xb39ddb,0x80cbc4,0xff8a80], music:7, light:.9, foes:['Shark','Swordfish','Lionfish','Piranha'], food:['RoyalGramma','Goldfish','Tetra'] },
 ];
 export const LEVELS_PER_WORLD = 15;
 function rng(seed){ let s = seed>>>0 || 1; return () => { s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }

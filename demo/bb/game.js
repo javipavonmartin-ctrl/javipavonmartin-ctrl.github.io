@@ -520,5 +520,6 @@ function setupTitle(){
   show('titleScreen');
   checkDaily();
   document.body.classList.add('ready');
+  if(location.hash==='#test') window.__test = { start:(w,l)=>startLevel(w,l), goal:()=>{ const b=bros[active]; b.root.position.set(goal.x, goal.y+.5, goal.z); }, crate:()=>{ const c=crates.find(c=>c.alive); if(!c) return 'none'; setActive(1,true); const b=bros[1]; b.root.position.set(c.x, c.y-1, c.z+1.6); b.root.rotation.y=Math.PI; pressAction(); return crates.filter(c=>!c.alive).length; }, enemy:()=>{ const e=enemies.find(e=>e.alive); if(!e) return 'none'; const b=bros[active]; b.root.position.set(e.o.position.x, e.o.position.y, e.o.position.z); return state.hearts; }, state:()=>({mode, hearts:state.hearts, coins:state.coins, won:state.won}) };
   tick();
 })();

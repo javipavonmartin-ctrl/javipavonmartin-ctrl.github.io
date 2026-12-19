@@ -3,20 +3,20 @@
 // Notes are MIDI pitches; '.' denotes a rest. Each bar has eight eighth-note positions.
 const BroAudio=(()=>{
 const tracks=[
- {title:'Despertar entre nubes',style:'Aventura acústica',bpm:108,voice:'pluck',bass:'wood',kit:'brush',chords:[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,69],[60,64,67,72],[57,60,64,71],[53,57,60,67],[55,59,62,65]],mel:['76 . 79 81 79 . 76 74','72 . 76 . 74 72 69 .','72 74 76 . 81 79 76 .','74 . 71 74 79 . 77 74','79 . 84 83 79 . 76 79','81 79 76 . 72 . 76 74','77 . 81 79 76 74 72 .','74 76 79 . 77 74 71 .'],arp:[0,2,1,3,2,1,3,2]},
- {title:'Arena y sol',style:'Percusión y cuerdas',bpm:116,voice:'reed',bass:'wood',kit:'hand',chords:[[62,65,69,72],[58,62,65,69],[55,58,62,65],[57,61,64,67],[62,65,69,74],[58,62,65,69],[55,58,62,67],[57,61,64,70]],mel:['74 76 77 . 81 79 77 76','74 . 77 81 82 . 81 77','79 . 77 74 70 74 77 .','73 76 79 . 76 73 70 .','74 77 81 86 84 81 77 .','82 81 77 74 77 . 81 .','79 77 74 70 74 77 79 .','76 73 70 73 76 . 73 72'],arp:[0,1,2,1,3,2,1,2]},
- {title:'Ecos de cristal',style:'Ambient y celesta',bpm:84,voice:'glass',bass:'soft',kit:'air',chords:[[59,62,66,73],[55,59,62,66],[62,66,69,73],[57,61,64,69],[59,62,66,71],[55,59,62,69],[64,67,71,74],[57,61,64,67]],mel:['78 . . 81 . 85 . .','83 . 81 . 78 . 74 .','81 . . 78 . 73 . .','76 . 73 . 69 . . .','78 . 81 . 86 . 85 .','83 . . 78 . 74 76 .','79 . . 83 . 86 . .','85 . 81 . 76 . . .'],arp:[0,2,3,1,2,3,1,2]},
- {title:'Corazón de la Forja',style:'Épica rítmica',bpm:134,voice:'brass',bass:'drive',kit:'forge',chords:[[57,60,64,67],[53,57,60,64],[50,53,57,60],[52,56,59,62],[57,60,64,69],[53,57,60,65],[50,53,57,62],[52,56,59,62]],mel:['69 . 72 76 77 76 72 .','69 72 77 . 76 72 69 .','74 . 77 81 79 77 74 .','71 76 80 . 83 80 76 .','81 . 84 88 86 84 81 .','77 81 84 . 81 77 76 .','74 . 77 81 84 81 77 .','80 76 74 71 68 . 71 76'],arp:[0,0,2,1,0,2,3,2]},
- {title:'Frecuencia Prisma',style:'Electrónica melódica',bpm:126,voice:'synth',bass:'drive',kit:'electro',chords:[[61,64,68,71],[57,61,64,68],[64,68,71,75],[59,63,66,69],[61,64,68,73],[57,61,64,69],[66,69,73,76],[59,63,66,71]],mel:['. 80 83 . 85 83 80 .','. 81 85 88 . 85 81 .','. 83 80 . 76 80 83 .','78 81 83 . 86 . 81 78','85 . 88 92 . 88 85 83','81 . 85 88 . 85 81 76','78 81 85 . 88 85 81 .','83 . 86 83 81 78 75 .'],arp:[0,2,1,3,0,2,3,1]},
- {title:'Salto de caramelo',style:'Pop saltarín',bpm:128,voice:'pluck',bass:'drive',kit:'electro',chords:[[60,64,67,72],[65,69,72,77],[57,60,64,69],[67,71,74,79],[60,64,67,72],[65,69,72,77],[62,65,69,74],[67,71,74,77]],mel:['72 76 79 . 76 79 84 .','81 . 77 81 84 . 81 77','76 . 72 76 81 79 76 .','74 79 83 . 86 83 79 .','84 . 79 84 88 . 84 79','81 84 89 . 84 81 77 .','77 . 81 77 74 77 81 .','79 . 83 86 . 83 79 76'],arp:[0,2,1,3,0,2,3,2]},
- {title:'Marcha de las nubes',style:'Fanfarria heroica',bpm:118,voice:'brass',bass:'wood',kit:'finale',chords:[[62,66,69,74],[59,62,66,71],[55,59,62,67],[57,61,64,69],[62,66,69,74],[64,67,71,76],[55,59,62,67],[57,61,64,69]],mel:['74 . 78 81 . 78 74 .','78 . 83 . 81 78 74 .','79 . 74 79 83 . 81 79','76 . 81 . 85 . 81 .','86 . 81 86 90 . 86 .','83 . 79 83 88 . 86 83','79 81 83 . 86 83 79 .','81 . 85 88 . 85 81 76'],arp:[0,1,2,3,2,1,3,2]},
- {title:'La última constelación',style:'Orquestal y celeste',bpm:96,voice:'strings',bass:'soft',kit:'finale',chords:[[65,69,72,76],[62,65,69,72],[58,62,65,69],[60,64,67,74],[65,69,72,77],[62,65,69,74],[58,62,65,72],[60,64,67,70]],mel:['77 . 81 . 84 86 84 .','81 . 77 81 86 . 84 .','82 . 81 77 74 . 77 .','79 . 76 79 84 . 86 .','89 . . 88 84 81 84 .','86 . 84 81 77 . 81 .','82 . 86 89 86 84 82 .','84 . 79 76 72 . 76 .'],arp:[0,2,1,3,2,3,1,2]}
+ {"title": "Brincos en la pradera", "style": "Pop saltarín", "bpm": 128, "voice": "pluck", "chords": [[60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77]], "mel": ["72 . 76 79 . 76 81 79", "79 . 77 76 74 . 72 .", "72 . 76 79 . 76 81 84", "83 . 81 79 77 76 74 .", "84 . 84 83 84 . 79 .", "86 . 84 83 81 . 79 .", "84 . 84 83 84 86 88 .", "86 84 83 81 83 . 84 ."]},
+ {"title": "Olas y cocos", "style": "Tropical", "bpm": 118, "voice": "chip", "chords": [[62, 66, 69, 74], [71, 74, 78, 83], [67, 71, 74, 79], [69, 73, 76, 81], [62, 66, 69, 74], [71, 74, 78, 83], [67, 71, 74, 79], [69, 73, 76, 81], [62, 66, 69, 74], [71, 74, 78, 83], [67, 71, 74, 79], [69, 73, 76, 81], [62, 66, 69, 74], [71, 74, 78, 83], [67, 71, 74, 79], [69, 73, 76, 81]], "mel": ["81 . 81 83 . 81 78 .", "76 . 78 . 81 . 78 .", "81 . 81 83 . 86 85 83", "81 . 78 76 78 . . .", "86 . 85 86 . 83 81 .", "83 . 81 83 . 78 76 .", "86 . 85 86 . 88 90 88", "86 85 83 81 83 . 86 ."]},
+ {"title": "Bosque saltarín", "style": "Folk animado", "bpm": 132, "voice": "reed", "chords": [[57, 60, 64, 69], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [57, 60, 64, 69], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79]], "mel": ["69 72 76 . 72 76 81 .", "79 . 77 76 . 74 72 .", "69 72 76 . 72 76 81 84", "83 . 81 79 76 . . .", "84 . 83 81 84 . 81 .", "81 . 79 77 76 . 72 .", "84 . 83 81 84 86 88 .", "86 84 83 81 83 . 81 ."]},
+ {"title": "Patinando en la nieve", "style": "Vals helado", "bpm": 124, "voice": "glass", "chords": [[64, 68, 71, 76], [69, 73, 76, 81], [73, 76, 80, 85], [71, 75, 78, 83], [64, 68, 71, 76], [69, 73, 76, 81], [73, 76, 80, 85], [71, 75, 78, 83], [64, 68, 71, 76], [69, 73, 76, 81], [73, 76, 80, 85], [71, 75, 78, 83], [64, 68, 71, 76], [69, 73, 76, 81], [73, 76, 80, 85], [71, 75, 78, 83]], "mel": ["80 . 83 . 87 . 88 .", "85 . 83 . 81 . 80 .", "80 . 83 . 87 . 90 .", "88 . 87 . 83 . . .", "92 . 90 88 92 . 95 .", "93 . 92 90 88 . 85 .", "92 . 90 88 92 . 97 95", "93 92 90 88 87 . 88 ."]},
+ {"title": "Fiesta de caramelo", "style": "Electro pop", "bpm": 136, "voice": "synth", "chords": [[69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79], [69, 72, 76, 81], [65, 69, 72, 77], [60, 64, 67, 72], [67, 71, 74, 79]], "mel": ["81 . 84 81 . 84 88 .", "77 . 81 77 . 81 84 .", "79 . 84 79 . 84 88 .", "86 . 84 83 79 . . .", "88 88 . 88 86 . 84 .", "89 89 . 89 88 . 84 .", "88 88 . 88 91 . 93 .", "91 . 89 88 86 . 84 ."]},
+ {"title": "Dunas del desierto", "style": "Aventura árabe", "bpm": 122, "voice": "reed", "chords": [[62, 65, 69, 74], [72, 76, 79, 84], [70, 74, 77, 82], [69, 73, 76, 81], [62, 65, 69, 74], [72, 76, 79, 84], [70, 74, 77, 82], [69, 73, 76, 81], [62, 65, 69, 74], [72, 76, 79, 84], [70, 74, 77, 82], [69, 73, 76, 81], [62, 65, 69, 74], [72, 76, 79, 84], [70, 74, 77, 82], [69, 73, 76, 81]], "mel": ["74 75 78 . 79 78 75 .", "74 . 75 78 81 . 79 78", "74 75 78 . 79 81 82 .", "81 . 79 78 75 . 74 .", "86 . 87 86 . 82 81 .", "82 . 81 79 78 . 75 .", "86 . 87 90 . 87 86 .", "82 81 79 78 79 . 81 ."]},
+ {"title": "Volcán en marcha", "style": "Rock épico", "bpm": 140, "voice": "brass", "chords": [[57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79], [64, 68, 71, 76], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79], [64, 68, 71, 76], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79], [64, 68, 71, 76], [57, 60, 64, 69], [65, 69, 72, 77], [67, 71, 74, 79], [64, 68, 71, 76]], "mel": ["69 . 69 72 . 74 76 .", "77 . 76 74 . 72 71 .", "69 . 69 72 . 74 76 79", "81 . 79 76 . . . .", "81 . 81 84 81 . 79 .", "77 . 77 81 77 . 76 .", "81 . 81 84 86 . 88 .", "84 . 83 81 79 . 76 ."]},
+ {"title": "Cielo de campeones", "style": "Fanfarria pop", "bpm": 126, "voice": "synth", "chords": [[62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79], [62, 66, 69, 74], [69, 73, 76, 81], [71, 74, 78, 83], [67, 71, 74, 79]], "mel": ["81 . 86 . 85 86 88 .", "86 . 81 . 78 . 81 .", "81 . 86 . 85 86 90 .", "88 . 86 85 83 . . .", "90 . 88 90 93 . 90 .", "88 . 86 88 90 . 86 .", "90 . 88 90 93 . 95 .", "93 91 90 88 86 . 86 ."]}
 ];
 tracks.forEach(s=>s.mel=s.mel.map(b=>b.split(' ').map(n=>n==='.'?null:+n)));
 const freq=n=>440*Math.pow(2,(n-69)/12);
 const voice={
  pluck:{wave:'triangle',cut:3400,a:.009,partial:2,extra:.16},reed:{wave:'triangle',cut:2100,a:.035,partial:3,extra:.13},
- glass:{wave:'sine',cut:5400,a:.014,partial:2.998,extra:.20},brass:{wave:'sawtooth',cut:1400,a:.055,partial:2,extra:.07},
+ glass:{wave:'sine',cut:5400,a:.014,partial:2.998,extra:.20},chip:{wave:'square',cut:2600,a:.008,partial:2,extra:.10},brass:{wave:'sawtooth',cut:1400,a:.055,partial:2,extra:.07},
  synth:{wave:'sawtooth',cut:2200,a:.013,partial:2,extra:.14},strings:{wave:'triangle',cut:2100,a:.095,partial:2,extra:.15}
 };
 let ctx,master,musicBus,fxBus,noise,timer,selected=0,step=0,next=0,enabled=false;
@@ -44,29 +44,26 @@ function hiss(when,dur,amp,cut,type='highpass',bus=fxBus){
  if(!ctx||!noise||!bus)return;const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noise;f.type=type;f.frequency.value=cut;f.Q.value=.65;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(amp,when+.007);g.gain.exponentialRampToValueAtTime(.0001,when+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(when,0,Math.min(.64,dur));s.stop(when+dur+.01);
 }
 function lead(n,when,dur,amp,kind,bus){const v=voice[kind],f=freq(n);tone(f,when,dur,amp,v.wave,bus,v);tone(f*v.partial,when,dur*.64,amp*v.extra,'sine',bus,{a:.012});if(kind==='glass'||kind==='strings')tone(f,when+.16,dur*.75,amp*.19,'sine',bus,{a:.03})}
-function percussion(s,i,w,v,bus){
- let k=s.kit;
- if(k==='air'){if(i===0||i===4)tone(68,w,.32,.045,'sine',bus,{slide:38});if(i===6)hiss(w,.18,.018,5200,'highpass',bus);return}
- let strong=k==='electro'?[0,2,4,6].includes(i):k==='hand'?[0,3,6].includes(i):i===0||i===4||k==='forge'&&i===5;
- if(strong)tone(k==='hand'?120:95,w,.18,k==='brush'?.052:.12,'sine',bus,{slide:k==='hand'?63:39});
- if(i===2||i===6){hiss(w,k==='forge'?.16:.11,k==='brush'?.019:.045,k==='hand'?900:1700,k==='hand'?'bandpass':'highpass',bus);if(k!=='brush')tone(165,w,.08,.026,'triangle',bus,{slide:90})}
- if(i%2===1||k==='electro')hiss(w,.05,k==='brush'?.011:.019,6500,'highpass',bus);
- if(k==='finale'&&i===0)tone(88,w,.4,.042,'triangle',bus,{slide:52});
-}
-function arrangement(s,j){
- const bar=Math.floor(j/8)%8,i=j%8,c=s.chords[bar],sub=60/s.bpm/2,mel=s.mel[bar][i];return {bar,i,c,sub,mel};
+function percussion(s,i,w,ch,bus){
+ // four-on-the-floor kick, clap on 2 and 4, offbeat hats; chorus adds 16th hats
+ if(i%2===0)tone(110,w,.2,.17,'sine',bus,{slide:42,a:.004});
+ if(i===2||i===6){hiss(w,.13,ch?.07:.05,1500,'bandpass',bus);tone(190,w,.07,.03,'triangle',bus,{slide:120})}
+ if(i%2===1)hiss(w,.05,.032,7000,'highpass',bus);
+ if(ch&&i%2===0)hiss(w+60/s.bpm/4,.035,.018,8000,'highpass',bus);
 }
 function sequence(s,j,w,bus){
- let {bar,i,c,sub,mel}=arrangement(s,j),dur=sub*(s.voice==='glass'||s.voice==='strings'?1.65:1.04);
- // Resolve sustained tones into the next harmonic phrase, not a short repeating scale.
- if(mel!==null)lead(mel,w,dur,.11,s.voice,bus);
- if(i===0){for(let n of c.slice(0,3))tone(freq(n),w,sub*7.7,.021,'triangle',bus,{a:.18,cut:1050});}
- let bassPlay=s.bass==='drive'?i%2===0:i===0||i===4||s.bass==='wood'&&i===6;
- if(bassPlay){let n=c[i===4||i===6?2:0]-24;tone(freq(n),w,sub*(s.bass==='soft'?3.65:1.48),s.bass==='drive'?.083:.063,s.bass==='drive'?'triangle':'sine',bus,{cut:730,a:.018})}
- if(s.voice!=='strings'||i%2===0){let a=c[s.arp[i]]+12;tone(freq(a),w,sub*(s.voice==='glass'?1.7:.76),s.voice==='glass'?.034:.024,s.voice==='reed'?'triangle':'sine',bus,{a:.007});}
- percussion(s,i,w,sub,bus);
- // A second melodic phrase enters halfway through the loop.
- if(bar>=4&&i%4===0)tone(freq(c[(i/4+1)%3]+12),w,sub*3.4,.022,'triangle',bus,{a:.085,cut:2200});
+ const sub=60/s.bpm/2,nb=s.mel.length,bar=Math.floor(j/8)%nb,i=j%8,c=s.chords[bar%s.chords.length],mel=s.mel[bar][i],ch=bar>=nb/2;
+ const nextOn=i<7?s.mel[bar][i+1]:null,dur=sub*(nextOn===null&&i<7?1.9:1.0);
+ if(mel!==null){lead(mel,w,dur,ch?.12:.1,s.voice,bus);if(ch)tone(freq(mel+12),w,dur*.9,.035,'square',bus,{a:.006,cut:3800});}
+ // pumping chord stabs on offbeats
+ if(i%2===1)for(let n of c.slice(0,3))tone(freq(n),w,sub*.8,ch?.022:.016,'sawtooth',bus,{a:.01,cut:1600});
+ // octave bass on eighths
+ tone(freq(c[0]-24+(i%2?12:0)),w,sub*.9,.08,'triangle',bus,{cut:900,a:.006});
+ // sparkle arpeggio in the chorus
+ if(ch)tone(freq(c[[0,1,2,3,2,1,2,3][i]]+12),w,sub*.6,.02,'sine',bus,{a:.004});
+ percussion(s,i,w,ch,bus);
+ // crash at the start of each half
+ if(i===0&&(bar===0||bar===nb/2))hiss(w,1.2,.05,5000,'highpass',bus);
 }
 function newBus(){
  if(musicBus){let old=musicBus;old.gain.cancelScheduledValues(ctx.currentTime);old.gain.setTargetAtTime(.0001,ctx.currentTime,.075);setTimeout(()=>{try{old.disconnect()}catch{}},900)}
@@ -102,8 +99,9 @@ function effect(kind,hero=0){
  case 'victory':notes([72,76,79,84,83,84,88,91],.48,.10,.12,'triangle');for(let n of [60,64,67,72])tone(freq(n),w+.85,.95,.055,'sine',fxBus,{a:.085});break;
  }
 }
-return {tracks,arrangement,enable,setWorld,effect,get active(){return enabled},get world(){return selected}};
+return {tracks,enable,setWorld,effect,get active(){return enabled},get world(){return selected}};
 })();
+if(typeof window!=='undefined')window.BroAudio=BroAudio;
 if(typeof module!=='undefined')module.exports=BroAudio;
 
 // iPhone: Web Audio is muted by the silent switch unless an HTML media element is playing.
