@@ -41,22 +41,33 @@ function fish(kind, len, tint){
 function decorateBingo(f){
   const g = new THREE.Group(); f.inner.add(g); f.deco = g;
   const E = window.__bingoEye || { x:.3, y:.12, z:.38 };
-  const LP = window.__lure || { x:0, y:.78, z:.72 };
+  const LP = window.__lure || { x:-.02, y:.34, z:.96 };
   const glowTex = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,250,200,1)'); g.addColorStop(.35,'rgba(255,240,140,.6)'); g.addColorStop(1,'rgba(255,240,140,0)'); x.fillStyle = g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c); })();
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); glow.position.set(LP.x, LP.y, LP.z); glow.scale.setScalar(1.2); g.add(glow); f.glow = glow;
   const lamp = new THREE.PointLight(0xfff2a0, 8, 7, 1.6); lamp.position.set(LP.x, LP.y, LP.z); g.add(lamp); f.lamp = lamp;
-  const white = new THREE.MeshBasicMaterial({ color:0xffffff });
-  const blushM = new THREE.MeshBasicMaterial({ color:0xff7aa8, transparent:true, opacity:.75 });
-  const spotM = new THREE.MeshStandardMaterial({ color:0xff7a00, roughness:.5, emissive:0xff5a00, emissiveIntensity:.25 });
-  const mouthM = new THREE.MeshBasicMaterial({ color:0x6b2b12 });
-  f.sparkles = [];
+  const white = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:.25, emissive:0x8a8a8a, emissiveIntensity:.35 });
+  const black = new THREE.MeshBasicMaterial({ color:0x111122 }), shine = new THREE.MeshBasicMaterial({ color:0xffffff });
+  const blushM = new THREE.MeshBasicMaterial({ color:0xff7aa8, transparent:true, opacity:.8 });
+  const mouthM = new THREE.MeshBasicMaterial({ color:0x3a1030 }), tongueM = new THREE.MeshBasicMaterial({ color:0xff6f91 });
+  f.o.traverse(m=>{ if(m.isMesh && (m.material.name==='Anglerfish_Teeth' || m.material.name==='Eyes')) m.visible = false; });
+  f.pupils = [];
   for(const sx of [-1,1]){
-    const s1 = new THREE.Mesh(new THREE.SphereGeometry(.055, 12, 8), white); s1.position.set(sx*(E.x+.03), E.y+.06, E.z+.05); g.add(s1);
-    const s2 = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 6), white); s2.position.set(sx*(E.x+.035), E.y-.03, E.z+.1); g.add(s2);
-    f.sparkles.push(s1, s2);
-    const blush = new THREE.Mesh(new THREE.CircleGeometry(.09, 18), blushM); blush.position.set(sx*(E.x+.02), E.y-.12, E.z-.02); blush.rotation.y = sx*Math.PI/2; blush.scale.set(1.3,.7,1); g.add(blush);
+    // big googly eyes
+    const eye = new THREE.Group(); eye.position.set(sx*.36, .22, .52); g.add(eye);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 14), white); eye.add(ball);
+    const pup = new THREE.Group(); eye.add(pup);
+    const pm = new THREE.Mesh(new THREE.SphereGeometry(.105, 16, 12), black); pm.scale.set(1,1,.55); pm.position.set(sx*.06, 0, .13); pup.add(pm);
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(.035, 10, 8), shine); sh.position.set(sx*.09, .05, .19); pup.add(sh);
+    f.pupils.push(pup);
+    // eyebrow
+    const brow = new THREE.Mesh(new THREE.CapsuleGeometry(.025, .14, 4, 8), black); brow.rotation.set(0, 0, Math.PI/2 + sx*.25); brow.position.set(sx*.34, .47, .55); g.add(brow);
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(.1, 18), blushM); blush.position.set(sx*.47, -.02, .4); blush.rotation.y = sx*1.1; blush.scale.set(1.3,.7,1); g.add(blush);
   }
-  const smile = window.__noSmile ? new THREE.Object3D() : new THREE.Mesh(new THREE.TorusGeometry(.07, .014, 6, 16, Math.PI), mouthM); smile.position.set(0, E.y-.22, E.z+.24); smile.rotation.set(0, 0, Math.PI); g.add(smile); f.smile = smile;
+  // big happy grin with tongue
+  const smile = new THREE.Group(); smile.position.set(0, -.09, .82); g.add(smile); f.smile = smile;
+  const grin = new THREE.Mesh(new THREE.SphereGeometry(.17, 18, 10, 0, Math.PI*2, Math.PI/2, Math.PI/2), mouthM); grin.scale.set(1.7, 1.05, .5); smile.add(grin);
+  const tongue = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 8), tongueM); tongue.scale.set(1.3,.55,.8); tongue.position.set(0, -.1, .04); smile.add(tongue);
+  const tooth = new THREE.Mesh(new THREE.BoxGeometry(.06,.05,.03), shine); for(const tx of [-.06,.06]){ const t = tooth.clone(); t.position.set(tx, -.015, .07); smile.add(t); }
   const aura = new THREE.Mesh(new THREE.SphereGeometry(.75, 24, 16), new THREE.MeshBasicMaterial({ color:0xfff3a0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending })); g.add(aura); f.aura = aura;
 }
 
@@ -192,7 +203,10 @@ function step(dt, now){
   bingo.play(Math.hypot(v.x,v.y)>5 ? 'Swimming_Fast' : 'Swimming_Normal');
   if(bingo.glow){ const k = flashT>0 ? 4 : 1; bingo.glow.scale.setScalar((.8 + Math.sin(now*5)*.1)*k); bingo.lamp.intensity = (flashT>0 ? 60 : 8 + Math.sin(now*5)*1.5) * (WORLDS[curW].light<.6 ? 1.8 : 1); }
   flashT = Math.max(0, flashT-dt);
-  if(bingo.aura){ bingo.aura.material.opacity += ((bingo.puff>0 ? .28 + Math.sin(now*20)*.08 : 0) - bingo.aura.material.opacity)*Math.min(1, dt*10); bingo.smile.scale.setScalar(bingo.puff>0 ? 1.5 : 1); }
+  if(bingo.pupils){ const lx = THREE.MathUtils.clamp(v.y*.03, -.25, .25); bingo.pupils.forEach((pp,i)=>{ pp.rotation.x += ((-lx + Math.sin(now*7+i)*.12*(Math.hypot(v.x,v.y)/8.5)) - pp.rotation.x)*Math.min(1,dt*12); pp.rotation.y = Math.sin(now*9+i*2)*.15*(Math.hypot(v.x,v.y)/8.5); });
+    const sp = Math.hypot(v.x,v.y)/8.5, bob = Math.sin(now*(6+sp*6)); bingo.inner.scale.set(1 + sp*.1, 1 - bob*.05, 1 + bob*.05);
+    bingo.smile.scale.setScalar(flashT>0 ? 1.6 : 1 + sp*.25); }
+  if(bingo.aura){ bingo.aura.material.opacity += ((bingo.puff>0 ? .28 + Math.sin(now*20)*.08 : 0) - bingo.aura.material.opacity)*Math.min(1, dt*10); }
   bingo.o.visible = !(state.inv>0 && Math.floor(state.time*14)%2===0);
   const R = .55*sc;
   // plankton
@@ -284,6 +298,6 @@ function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapse
   await loadAssets(f => $('loadingBar').style.width = (5+f*95)+'%');
   loadLevel(0,0); mode = 'menu'; show('titleScreen'); checkDaily();
   document.body.classList.add('ready');
-  if(location.hash==='#test') window.__test = { start:(w,l)=>startLevel(w,l), goal:()=>{ bingo.root.position.set(L.goal.x, BOTTOM+1, 0); }, foe:()=>{ const f=foes[0]; if(!f) return 'none'; bingo.root.position.copy(f.fi.root.position); return state.hearts; }, puffFoe:()=>{ const f=foes[0]; bingo.root.position.copy(f.fi.root.position); bingo.root.position.x -= 2; bingo.puffCd=0; doPuff(); return f.kind+' '+f.stun; }, foeStun:()=>foes[0]&&foes[0].stun, state:()=>({mode, hearts:state.hearts, eaten:state.eaten, won:state.won, size:bingo.size}) };
+  if(location.hash==='#test') window.__test = { start:(w,l)=>startLevel(w,l), goal:()=>{ bingo.root.position.set(L.goal.x, BOTTOM+1, 0); }, foe:()=>{ const f=foes[0]; if(!f) return 'none'; bingo.root.position.copy(f.fi.root.position); return state.hearts; }, puffFoe:()=>{ const f=foes[0]; bingo.root.position.copy(f.fi.root.position); bingo.root.position.x -= 2; bingo.puffCd=0; doPuff(); return f.kind+' '+f.stun; }, foeStun:()=>foes[0]&&foes[0].stun, eyes:()=>{ const out={}; bingo.inner.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(bingo.deco.matrixWorld).invert(); bingo.o.traverse(m=>{ if(m.isMesh){ const b=new THREE.Box3().setFromObject(m,true).applyMatrix4(inv); out[m.material.name]=[b.min.toArray().map(v=>+v.toFixed(2)),b.max.toArray().map(v=>+v.toFixed(2))]; } }); return out; }, state:()=>({mode, hearts:state.hearts, eaten:state.eaten, won:state.won, size:bingo.size}) };
   tick();
 })();
