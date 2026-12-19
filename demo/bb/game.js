@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as skClone } from './lib/SkeletonUtils.js';
 import { WORLDS, LEVELS_PER_WORLD, buildLevel } from './levels.js';
-import { t, langName } from './i18n.js';
+import { t, langName, worldName } from './i18n.js';
 
 const $ = id => document.getElementById(id);
 const T = 2;
@@ -75,7 +75,7 @@ function makeBrother(i){
   // signature accessories on the head bone
   const head = obj.getObjectByName('Head');
   if(head){
-    obj.updateMatrixWorld(true); const ws = new THREE.Vector3(); head.getWorldScale(ws); const acc = new THREE.Group(); acc.scale.setScalar(1/ws.x); window.__headInfo = {ws:ws.x, y:head.getWorldPosition(new THREE.Vector3()).y, type:head.type};
+    obj.updateMatrixWorld(true); const ws = new THREE.Vector3(); head.getWorldScale(ws); const acc = new THREE.Group(); acc.scale.setScalar(1/ws.x);
     if(i===0){ // Neo: aviator goggles + scarf
       const band = new THREE.Mesh(new THREE.TorusGeometry(.43,.06,8,24), new THREE.MeshStandardMaterial({color:0x1d2f55, roughness:.6}));
       band.rotation.x = Math.PI/2; band.position.set(0,.62,0);
@@ -225,9 +225,9 @@ function loadLevel(w, l){
   bros[1].root.position.set(-1.4, 0, -1.6);
   trail.length = 0;
   camPos.set(0, 8, 10); camLook.set(0, 1, -6);
-  A && A.setWorld(W.music % 6);
+  A && A.setWorld(W.music % A.tracks.length);
   updateHUD();
-  showBanner(W.name[lang()] || W.name.en, t('level')+' '+(l+1));
+  showBanner(worldName(w), t('level')+' '+(l+1));
 }
 
 function makeBubble(who){
@@ -348,13 +348,13 @@ function openMap(){ mode = 'map'; renderMap(); show('mapScreen'); }
 let mapWorld = 0;
 function renderMap(){
   const tabs = $('worldTabs'); tabs.innerHTML = '';
-  WORLDS.forEach((W,i) => { const locked = i*LEVELS_PER_WORLD >= save.unlocked; const b = document.createElement('button'); b.className = 'wtab'+(i===mapWorld?' sel':'')+(locked?' locked':''); b.style.setProperty('--c','#'+new THREE.Color(W.grass).getHexString()); b.innerHTML = `<b>${i+1}</b><span>${W.name[lang()]||W.name.en}</span>`; b.onclick = () => { if(locked) return; mapWorld = i; renderMap(); }; tabs.appendChild(b); });
+  WORLDS.forEach((W,i) => { const locked = i*LEVELS_PER_WORLD >= save.unlocked; const b = document.createElement('button'); b.className = 'wtab'+(i===mapWorld?' sel':'')+(locked?' locked':''); b.style.setProperty('--c','#'+new THREE.Color(W.grass).getHexString()); b.innerHTML = `<b>${i+1}</b><span>${worldName(i)}</span>`; b.onclick = () => { if(locked) return; mapWorld = i; renderMap(); }; tabs.appendChild(b); });
   const grid = $('levelGrid'); grid.innerHTML = '';
   for(let l=0;l<LEVELS_PER_WORLD;l++){ const idx = mapWorld*LEVELS_PER_WORLD+l; const locked = idx >= save.unlocked; const st = save.stars[mapWorld+'-'+l]||0;
     const b = document.createElement('button'); b.className = 'lvl'+(locked?' locked':''); b.innerHTML = locked ? '🔒' : `<b>${l+1}</b><small>${'★'.repeat(st)}${'☆'.repeat(3-st)}</small>`;
     b.onclick = () => { if(locked) return; startLevel(mapWorld, l); }; grid.appendChild(b); }
   $('mapCoins').textContent = save.coins;
-  $('mapWorldName').textContent = WORLDS[mapWorld].name[lang()]||WORLDS[mapWorld].name.en;
+  $('mapWorldName').textContent = worldName(mapWorld);
 }
 function startLevel(w,l){ curW = w; curL = l; loadLevel(w,l); mode = 'play'; show('hud'); if(soundOn && A && !A.active) A.enable(true); }
 $('playBtn').onclick = () => { if(soundOn && A && !A.active) A.enable(true); const n = Math.max(0, save.unlocked-1); mapWorld = Math.floor(n/LEVELS_PER_WORLD); openMap(); };
@@ -399,7 +399,6 @@ function tick(){
     const want = b.root.position.clone().add(off); camPos.lerp(want, 1 - Math.pow(.0015, dt));
     const look = b.root.position.clone().add(new THREE.Vector3(0, 1.2, portrait? -5 : -4)); camLook.lerp(look, 1 - Math.pow(.001, dt));
     shake *= Math.pow(.02, dt);
-    if(window.__cam){ camPos.set(b.root.position.x+0.5, b.root.position.y+1.6, b.root.position.z+4.2); camLook.set(b.root.position.x-.7, b.root.position.y+1, b.root.position.z); }
     camera.position.copy(camPos).add(new THREE.Vector3((Math.random()-.5)*shake, (Math.random()-.5)*shake, 0)); camera.lookAt(camLook);
     sun.position.copy(b.root.position).add(new THREE.Vector3(-8, 18, 6)); sun.target.position.copy(b.root.position);
   }
@@ -502,6 +501,4 @@ function setupTitle(){
   checkDaily();
   document.body.classList.add('ready');
   tick();
-  window.__close = () => { mode='debug'; window.__cam = true; };
-  window.__dbg = () => [window.__headInfo].concat(bros.map(b=>{ const bb = new THREE.Box3().setFromObject(b.root); return {pos:b.root.position.toArray().map(v=>+v.toFixed(2)), s:b.obj.scale.x, parent:!!b.root.parent, inScene: (()=>{let o=b.root;while(o.parent)o=o.parent;return o===scene})(), box:[bb.min.toArray().map(v=>+v.toFixed(2)),bb.max.toArray().map(v=>+v.toFixed(2))], vis:b.obj.visible}; }));
 })();

@@ -38,7 +38,7 @@ body[data-bro=rio] .swap{background:linear-gradient(160deg,#6cc4ff,#2f86e8)}
 #banner{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) scale(.8);text-align:center;opacity:0;transition:.35s;text-shadow:0 4px 0 #0003}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner small{display:block;font-weight:900;font-size:18px;letter-spacing:2px}
-#banner b{display:block;font-size:40px;font-weight:1000;-webkit-text-stroke:2px var(--ink)}
+#banner b{display:block;font-size:40px;font-weight:1000;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
 /* Title */
 .logo{text-align:center;margin-top:max(60px,10vh);text-shadow:0 5px 0 #16324f55}
 .logo small{font-weight:900;letter-spacing:4px;font-size:13px}

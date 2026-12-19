@@ -3,10 +3,10 @@
 export const WORLDS = [
   { id:'meadow',  name:{es:'Prado Burbuja',en:'Bubble Meadow'},   grass:0x6fcf5b, dirt:0x9b6a43, sky:[0x7cc8ff,0xd9f4ff], fog:0xcfefff, prop:['Tree','Bush','Bush_Fruit','Plant_Large'], music:0, enemy:['Enemy'], hazard:[] },
   { id:'beach',   name:{es:'Playa Cangrejo',en:'Crab Beach'},     grass:0xf3d58a, dirt:0xc99a5b, sky:[0x5fd0f0,0xfff3c9], fog:0xfff0d0, prop:['Plant_Large','Rock_1','Bush'], music:1, enemy:['Crab','Enemy'], hazard:['Spikes'] },
-  { id:'forest',  name:{es:'Bosque Fruta',en:'Fruit Forest'},     grass:0x3fae6a, dirt:0x7a4e35, sky:[0x8fd3a8,0xf0ffe0], fog:0xd8f5d8, prop:['Tree_Fruit','Tree','Bush_Fruit'], music:2, enemy:['Frog','Enemy'], hazard:['Hazard_Saw'] },
-  { id:'snow',    name:{es:'Montaña Helada',en:'Frosty Peaks'},   grass:0xf2f8ff, dirt:0x8aa4c0, sky:[0x8fb8ea,0xf4fbff], fog:0xe8f4ff, prop:['Rock_2','Rock_1','Tree'], music:3, enemy:['Enemy','Bee'], hazard:['Spikes','Hazard_Saw'] },
+  { id:'forest',  name:{es:'Bosque Fruta',en:'Fruit Forest'},     grass:0x3fae6a, dirt:0x7a4e35, sky:[0x8fd3a8,0xf0ffe0], fog:0xd8f5d8, prop:['Tree_Fruit','Tree','Bush_Fruit'], music:6, enemy:['Frog','Enemy'], hazard:['Hazard_Saw'] },
+  { id:'snow',    name:{es:'Montaña Helada',en:'Frosty Peaks'},   grass:0xf2f8ff, dirt:0x8aa4c0, sky:[0x8fb8ea,0xf4fbff], fog:0xe8f4ff, prop:['Rock_2','Rock_1','Tree'], music:2, enemy:['Enemy','Bee'], hazard:['Spikes','Hazard_Saw'] },
   { id:'candy',   name:{es:'Valle Caramelo',en:'Candy Valley'},   grass:0xff9ccf, dirt:0xb96aa0, sky:[0xffb8e6,0xfff0fa], fog:0xffe6f5, prop:['Bush_Fruit','Plant_Small','Tree_Fruit'], music:4, enemy:['Bee','Frog'], hazard:['Hazard_Saw'] },
-  { id:'desert',  name:{es:'Dunas del Sol',en:'Sunny Dunes'},     grass:0xe8b86a, dirt:0xb07a42, sky:[0xffb36b,0xffefcf], fog:0xffe2b8, prop:['Rock_1','Rock_2','Plant_Small'], music:1, enemy:['Crab','Enemy','Bee'], hazard:['Spikes','Hazard_Saw'] },
+  { id:'desert',  name:{es:'Dunas del Sol',en:'Sunny Dunes'},     grass:0xe8b86a, dirt:0xb07a42, sky:[0xffb36b,0xffefcf], fog:0xffe2b8, prop:['Rock_1','Rock_2','Plant_Small'], music:7, enemy:['Crab','Enemy','Bee'], hazard:['Spikes','Hazard_Saw'] },
   { id:'lava',    name:{es:'Volcán Chispa',en:'Spark Volcano'},   grass:0x8c5a6e, dirt:0x4a2c3a, sky:[0xff7a59,0xffd3a1], fog:0xf3b49a, prop:['Rock_2','Rock_1'], music:3, enemy:['Enemy','Frog','Bee'], hazard:['Hazard_Saw','Spikes'] },
   { id:'sky',     name:{es:'Castillo Nube',en:'Cloud Castle'},    grass:0xc9b8ff, dirt:0x8a79c9, sky:[0x6d6be0,0xf3d9ff], fog:0xe6dcff, prop:['Plant_Small','Bush'], music:5, enemy:['Bee','Enemy','Crab','Frog'], hazard:['Hazard_Saw','Spikes'] },
 ];
