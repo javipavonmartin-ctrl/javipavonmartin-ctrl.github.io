@@ -92,3 +92,5 @@ body.in-game #pad{display:block}
 #pad .ar{position:absolute;font-style:normal;color:#fff;font-size:18px;text-shadow:0 2px 4px #0006;line-height:1}
 #pad .u{top:8px;left:50%;transform:translateX(-50%)}#pad .d{bottom:8px;left:50%;transform:translateX(-50%)}
 #pad .l{left:9px;top:50%;transform:translateY(-50%)}#pad .r{right:9px;top:50%;transform:translateY(-50%)}
+
+#dblBtn{background:linear-gradient(#7ee08a,#2fb35a);color:#fff;margin:6px auto 10px;display:block;font-size:22px;padding:10px 26px}#dblBtn[disabled]{opacity:.45}

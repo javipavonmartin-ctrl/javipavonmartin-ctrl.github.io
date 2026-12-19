@@ -349,7 +349,7 @@ function win(){
   save.stars[key] = Math.max(save.stars[key]||0, got);
   const idx = curW*LEVELS_PER_WORLD + curL + 2; save.unlocked = Math.max(save.unlocked, Math.min(idx, WORLDS.length*LEVELS_PER_WORLD)); persist();
   sfx('victory'); let k = 0; const fw = setInterval(() => { const a = Math.random()*6.28; burst(goal.x+Math.cos(a)*3, goal.y+4+Math.random()*3, goal.z+Math.sin(a)*3, ['#ff5d8f','#ffd23f','#5df2ff','#9cff6b','#c08bff'], 40, 9, .18, 1.4, 6); ring(goal.x, goal.y+.2, goal.z, '#ffffff', 4, .6); if(++k>6) clearInterval(fw); }, 260);
-  setTimeout(() => { mode = 'win'; $('winStars').innerHTML = [0,1,2].map(i=>`<span class="${i<got?'on':''}">★</span>`).join(''); $('winCoins').textContent = state.coins; $('winTitle').textContent = t('great')[Math.floor(Math.random()*t('great').length)]; show('winScreen'); }, 1900);
+  setTimeout(() => { mode = 'win'; $('winStars').innerHTML = [0,1,2].map(i=>`<span class="${i<got?'on':''}">★</span>`).join(''); $('winCoins').textContent = state.coins; $('winTitle').textContent = t('great')[Math.floor(Math.random()*t('great').length)]; show('winScreen'); afterWinAd(); }, 1900);
 }
 
 // ---------- HUD / UI ----------
@@ -392,6 +392,11 @@ function stepWeather(dt, now){ if(!wx) return; const { pos, d, ph } = wx, cx = c
   wx.pts.geometry.attributes.position.needsUpdate = true; }
 function startLevel(w,l){ curW = w; curL = l; loadLevel(w,l); mode = 'play'; show('hud'); if(soundOn && A && !A.active) A.enable(true); }
 $('playBtn').onclick = () => { if(soundOn && A && !A.active) A.enable(true); const n = Math.max(0, save.unlocked-1); mapWorld = Math.floor(n/LEVELS_PER_WORLD); openMap(); };
+
+// rewarded video: double this level's reward; interstitial every 3 wins (native only, via window.BroboxAds)
+let winsSinceAd = 0;
+$('dblBtn').onclick = () => { const b = $('dblBtn'); if(b.disabled) return; b.disabled = true; const give = () => { const n = state.coins; save.coins = (save.coins||0) + n; persist(); $('winCoins').textContent = n*2; sfx('victory'); }; if(window.BroboxAds && window.BroboxAds.rewarded) window.BroboxAds.rewarded(give); else give(); };
+function afterWinAd(){ $('dblBtn').disabled = false; winsSinceAd++; if(winsSinceAd>=3 && window.BroboxAds && window.BroboxAds.interstitial){ winsSinceAd = 0; try{ window.BroboxAds.interstitial(); }catch(e){} } }
 $('nextBtn').onclick = () => { let w = curW, l = curL+1; if(l>=LEVELS_PER_WORLD){ l = 0; w = Math.min(WORLDS.length-1, w+1); } startLevel(w,l); };
 $('againBtn').onclick = () => startLevel(curW, curL);
 $('mapBtn').onclick = () => openMap();
@@ -435,6 +440,7 @@ function tick(){
     const look = b.root.position.clone().add(new THREE.Vector3(0, 1.2, portrait? -5 : -4)); camLook.lerp(look, 1 - Math.pow(.001, dt));
     shake *= Math.pow(.02, dt);
     camera.position.copy(camPos).add(new THREE.Vector3((Math.random()-.5)*shake, (Math.random()-.5)*shake, 0)); camera.lookAt(camLook);
+    if(window.__iconCam){ const c = window.__iconCam, bp = bros[0].root.position; camera.position.set(bp.x+c[0], bp.y+c[1], bp.z+c[2]); camera.lookAt(bp.x+c[3], bp.y+c[4], bp.z+c[5]); if(bros[1]){ bros[1].root.position.set(bp.x+1.15, bp.y, bp.z+.1); bros[1].root.rotation.y = bros[0].root.rotation.y; } }
     sun.position.copy(b.root.position).add(new THREE.Vector3(-8, 18, 6)); sun.target.position.copy(b.root.position);
   }
   updateParticles(dt);

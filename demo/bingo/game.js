@@ -71,6 +71,14 @@ function decorateBingo(f){
   const aura = new THREE.Mesh(new THREE.SphereGeometry(.75, 24, 16), new THREE.MeshBasicMaterial({ color:0xfff3a0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending })); g.add(aura); f.aura = aura;
 }
 
+
+// animated light caustics on the sea floor
+let _caus = null;
+function causticTex(){ if(_caus) return _caus; const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N,N), T = Math.PI*2/N;
+  for(let j=0;j<N;j++) for(let i=0;i<N;i++){ const u = i*T, v = j*T; let s = 0;
+    for(let k=1;k<=3;k++){ const a = Math.sin(u*k*2 + Math.sin(v*(k+1))*1.7), b = Math.sin(v*k*2 + Math.sin(u*(k+2))*1.7); s += Math.pow(1-Math.abs(a*b), 6); }
+    const val = Math.min(255, s*110); const o = (j*N+i)*4; im.data[o] = im.data[o+1] = im.data[o+2] = val; im.data[o+3] = 255; }
+  x.putImageData(im,0,0); _caus = new THREE.CanvasTexture(c); _caus.wrapS = _caus.wrapT = THREE.RepeatWrapping; _caus.repeat.set(10, 3.5); _caus.colorSpace = THREE.SRGBColorSpace; return _caus; }
 // ---------- particles ----------
 const PMAX = 600; const parts = new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6), new THREE.MeshBasicMaterial({ transparent:true, opacity:.85, depthWrite:false }), PMAX);
 parts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(PMAX*3),3); parts.count = 0; parts.frustumCulled = false; scene.add(parts);
@@ -109,7 +117,7 @@ function loadLevel(w, l){
   // sea floor with gentle dunes
   const fg = new THREE.PlaneGeometry(L.length+120, 60, 160, 30); fg.rotateX(-Math.PI/2); const pa = fg.attributes.position;
   for(let i=0;i<pa.count;i++){ const x = pa.getX(i), z = pa.getZ(i); pa.setY(i, Math.sin(x*.18)*.5 + Math.cos(z*.3+x*.07)*.4); } fg.computeVertexNormals();
-  const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color:W.sand, roughness:1 })); floor.position.set(L.length/2, BOTTOM-.3, -18); group.add(floor);
+  const floor = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ color:W.sand, roughness:1, emissive:0xffffff, emissiveMap:causticTex(), emissiveIntensity: W.light<.6 ? .15 : .45 })); floor.position.set(L.length/2, BOTTOM-.3, -18); group.add(floor);
   // light shafts from the surface
   const rayMat = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.07*W.light, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide });
   for(let x=-10; x<L.length+30; x+=9){ const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5+Math.random()*2.5, 30), rayMat); m.position.set(x+Math.random()*4, 4, -6-Math.random()*8); m.rotation.z = .35; group.add(m); }
@@ -180,7 +188,7 @@ function eat(points, at, color){ state.eaten += points; save.shells += points; b
   const tier = state.eaten >= state.growAt[1] ? 3 : state.eaten >= state.growAt[0] ? 2 : 1; if(tier>bingo.size){ bingo.size = tier; hint(t('grow')); sfx('relay'); burst(at.x,at.y,0,['#ffe066','#ffffff','#7cf3ff'],30,6,.14,.9); } hud(); }
 function win(){ state.won = true; const got = Math.max(1, state.pearls.filter(Boolean).length); const k = curW+'-'+curL; save.stars[k] = Math.max(save.stars[k]||0, got); save.unlocked = Math.max(save.unlocked, Math.min(WORLDS.length*LEVELS_PER_WORLD, curW*LEVELS_PER_WORLD+curL+2)); persist(); sfx('victory');
   let c = 0; const fw = setInterval(() => { burst(L.goal.x+(Math.random()-.5)*4, BOTTOM+2+Math.random()*4, 0, ['#ffd23f','#ff7ab6','#7cf3ff','#9cff6b','#ffffff'], 40, 7, .14, 1.3, 2); if(++c>6) clearInterval(fw); }, 250);
-  setTimeout(() => { mode = 'win'; $('winStars').innerHTML = [0,1,2].map(i=>`<span class="${i<got?'on':''}">★</span>`).join(''); $('winCoins').textContent = state.eaten; const g = t('great'); $('winTitle').textContent = g[Math.floor(Math.random()*g.length)]; show('winScreen'); }, 1800); }
+  setTimeout(() => { mode = 'win'; $('winStars').innerHTML = [0,1,2].map(i=>`<span class="${i<got?'on':''}">★</span>`).join(''); $('winCoins').textContent = state.eaten; const g = t('great'); $('winTitle').textContent = g[Math.floor(Math.random()*g.length)]; show('winScreen'); afterWinAd(); }, 1800); }
 
 function step(dt, now){
   state.time += dt; state.inv = Math.max(0, state.inv-dt); bingo.puff = Math.max(0, bingo.puff-dt); bingo.puffCd = Math.max(0, bingo.puffCd-dt);
@@ -201,7 +209,7 @@ function step(dt, now){
   const base = [1, 1.25, 1.5][bingo.size-1], puffK = 1;
   const sc = bingo.root.scale.x + (base*puffK - bingo.root.scale.x)*Math.min(1, dt*10); bingo.root.scale.setScalar(sc);
   bingo.play(Math.hypot(v.x,v.y)>5 ? 'Swimming_Fast' : 'Swimming_Normal');
-  if(bingo.glow){ const k = flashT>0 ? 4 : 1; bingo.glow.scale.setScalar((.8 + Math.sin(now*5)*.1)*k); bingo.lamp.intensity = (flashT>0 ? 60 : 8 + Math.sin(now*5)*1.5) * (WORLDS[curW].light<.6 ? 1.8 : 1); }
+  if(bingo.glow && !window.__iconCam){ const k = flashT>0 ? 4 : 1; bingo.glow.scale.setScalar((.8 + Math.sin(now*5)*.1)*k); bingo.lamp.intensity = (flashT>0 ? 60 : 8 + Math.sin(now*5)*1.5) * (WORLDS[curW].light<.6 ? 1.8 : 1); }
   flashT = Math.max(0, flashT-dt);
   if(bingo.pupils){ const lx = THREE.MathUtils.clamp(v.y*.03, -.25, .25); bingo.pupils.forEach((pp,i)=>{ pp.rotation.x += ((-lx + Math.sin(now*7+i)*.12*(Math.hypot(v.x,v.y)/8.5)) - pp.rotation.x)*Math.min(1,dt*12); pp.rotation.y = Math.sin(now*9+i*2)*.15*(Math.hypot(v.x,v.y)/8.5); });
     const sp = Math.hypot(v.x,v.y)/8.5, bob = Math.sin(now*(6+sp*6)); bingo.inner.scale.set(1 + sp*.1, 1 - bob*.05, 1 + bob*.05);
@@ -258,6 +266,11 @@ function renderMap(){ const tabs = $('worldTabs'); tabs.innerHTML = '';
 function openMap(){ mode = 'map'; renderMap(); show('mapScreen'); }
 function startLevel(w,l){ curW = w; curL = l; loadLevel(w,l); mode = 'play'; show('hud'); if(soundOn && A && !A.active) A.enable(true); }
 $('playBtn').onclick = () => { if(soundOn && A && !A.active) A.enable(true); mapWorld = Math.floor(Math.max(0,save.unlocked-1)/LEVELS_PER_WORLD); openMap(); };
+
+// rewarded video: double this level's reward; interstitial every 3 wins (native only, via window.BroboxAds)
+let winsSinceAd = 0;
+$('dblBtn').onclick = () => { const b = $('dblBtn'); if(b.disabled) return; b.disabled = true; const give = () => { const n = state.eaten; save.shells = (save.shells||0) + n; persist(); $('winCoins').textContent = n*2; sfx('victory'); }; if(window.BroboxAds && window.BroboxAds.rewarded) window.BroboxAds.rewarded(give); else give(); };
+function afterWinAd(){ $('dblBtn').disabled = false; winsSinceAd++; if(winsSinceAd>=3 && window.BroboxAds && window.BroboxAds.interstitial){ winsSinceAd = 0; try{ window.BroboxAds.interstitial(); }catch(e){} } }
 $('nextBtn').onclick = () => { let w = curW, l = curL+1; if(l>=LEVELS_PER_WORLD){ l = 0; w = Math.min(WORLDS.length-1, w+1); } startLevel(w,l); };
 $('againBtn').onclick = () => startLevel(curW,curL); $('mapBtn').onclick = openMap; $('quitBtn').onclick = openMap;
 $('pauseBtn').onclick = () => { mode = 'pause'; show('pauseScreen'); }; $('resumeBtn').onclick = () => { mode = 'play'; show('hud'); };
@@ -269,7 +282,7 @@ $('dailyOk').onclick = () => show('titleScreen');
 
 // ---------- loop ----------
 const clock = new THREE.Clock();
-function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapsedTime;
+function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapsedTime; if(_caus){ _caus.offset.x = now*.02; _caus.offset.y = Math.sin(now*.3)*.05; }
   if(L){ if(mode==='play') step(dt, now);
     else if(bingo){ bingo.root.position.y = Math.sin(now*1.2)*.6; bingo.root.position.x = 4 + Math.sin(now*.5)*2; bingo.inner.rotation.y = Math.cos(now*.5)>=0 ? Math.PI/2 : -Math.PI/2; }
     bingo.mixer.update(dt); for(const f of food) if(f.alive) f.fi.mixer.update(dt); for(const f of foes) f.fi.mixer.update(dt);
@@ -281,7 +294,7 @@ function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapse
     const p = bingo.root.position, portrait = innerWidth < innerHeight;
     const zoom = bingo.root.scale.x; const tx = p.x + (portrait? 2 : 4), ty = p.y*.35, tz = (portrait ? 14 : 11) + zoom*3;
     camera.position.x += (tx - camera.position.x)*Math.min(1, dt*3); camera.position.y += (ty - camera.position.y)*Math.min(1, dt*3); camera.position.z += (tz - camera.position.z)*Math.min(1, dt*2);
-    if(location.hash==='#closeup'){ camera.position.set(p.x+1.2, p.y+.4, 3.2); camera.lookAt(p.x, p.y, 0); } else {
+    if(window.__iconCam){ const c = window.__iconCam; camera.position.set(p.x+c[0], p.y+c[1], c[2]); camera.lookAt(p.x+c[3], p.y+c[4], 0); if(bingo.glow) bingo.glow.scale.setScalar(.35); } else if(location.hash==='#closeup'){ camera.position.set(p.x+1.2, p.y+.4, 3.2); camera.lookAt(p.x, p.y, 0); } else {
     shake *= Math.pow(.02, dt); camera.lookAt(camera.position.x + (Math.random()-.5)*shake, camera.position.y*.6 + (Math.random()-.5)*shake, 0); }
     // ambient bubbles around the camera
     bub.forEach((b,i) => { b.y += b.v*dt; b.x += Math.sin(now+i)*dt*.2; if(b.y > TOP+3){ b.y = BOTTOM; b.x = camera.position.x + (Math.random()-.5)*30; } if(Math.abs(b.x-camera.position.x)>22) b.x = camera.position.x + (Math.random()-.5)*30; _m.compose(_v.set(b.x,b.y,b.z), _q, _s.setScalar(b.s)); bubbles.setMatrixAt(i,_m); }); bubbles.instanceMatrix.needsUpdate = true;

@@ -106,3 +106,5 @@ body.in-game #pad{display:block}
 
 .top{gap:5px}.pill{padding:4px 9px;font-size:15px}.gbar{width:40px}
 @media(max-width:420px){.lvlpill{display:none}}
+
+#dblBtn{background:linear-gradient(#7ee08a,#2fb35a);color:#fff;margin:6px auto 10px;display:block;font-size:22px;padding:10px 26px}#dblBtn[disabled]{opacity:.45}
