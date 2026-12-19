@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#8fd3ff">
+<title>Shoo! · Brobox Studio</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="app">
+  <section id="title" class="screen">
+    <div class="clouds"><i></i><i></i><i></i></div>
+    <div class="tlogo"><small>BROBOX STUDIO</small><h1>Shoo!</h1><em data-t="tag">¡Saca a todos los bichitos!</em></div>
+    <div class="tbugs" id="tbugs"></div>
+    <button id="playBtn" class="btn big" data-t="play">JUGAR</button>
+    <div class="pill tl">🪙 <b id="tCoins">0</b></div>
+    <button id="soundBtn" class="round">♫</button>
+  </section>
+  <section id="map" class="screen hidden">
+    <header class="bar"><button id="mapBack" class="round">‹</button><div class="pill">⭐ <b id="mapStars">0</b></div><div class="pill">🪙 <b id="mapCoins">0</b></div></header>
+    <div id="worlds"></div>
+  </section>
+  <section id="play" class="screen hidden">
+    <header class="bar"><button id="pauseBtn" class="round">❚❚</button><div class="pill"><b id="lvlName"></b></div><div class="pill hearts" id="hearts"></div></header>
+    <div class="prog"><i id="progFill"></i></div>
+    <div id="boardWrap"><div id="board"></div></div>
+    <div id="tip"></div>
+    <footer class="tools"><button id="hintBtn" class="tool"><i>💡</i><small><span data-t="hint">Pista</span> <b id="hints">0</b></small></button><button id="restartBtn" class="tool"><i>↻</i><small data-t="restart">Reiniciar</small></button></footer>
+  </section>
+  <div id="modal" class="hidden"><div class="card" id="card"></div></div>
+  <div id="toast"></div>
+</div>
+<script src="audio.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body></html>
