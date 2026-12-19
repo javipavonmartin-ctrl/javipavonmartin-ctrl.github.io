@@ -33,33 +33,19 @@ try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
 
-// ---------- generator: carve by sliding moves, stop cells reserved as walls ----------
-function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296}}
-function slide(L,open,p,d){let x=p%L.W,y=(p/L.W)|0,n=[];for(;;){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=L.W||ny>=L.H||!open[ny*L.W+nx])break;x=nx;y=ny;n.push(y*L.W+x)}return n}
-function makeLevel(i){const r=rng(104729*(i+3)+17);const W=Math.min(11,5+Math.floor(i/10)+(r()<.5?0:1)),H=Math.min(15,Math.round(W*(1.25+r()*.2)));
- const best={};for(let tries=0;tries<30;tries++){const open=new Uint8Array(W*H),res=new Uint8Array(W*H),L={W,H};
-  const inner=(x,y)=>x>0&&y>0&&x<W-1&&y<H-1;let sx=1+Math.floor(r()*(W-2)),sy=1+Math.floor(r()*(H-2)),p=sy*W+sx;open[p]=1;const start=p,moves=[];
-  const target=Math.min(.78,.46+i*.004)*(W-2)*(H-2),maxL=Math.max(3,Math.floor(Math.max(W,H)*.6));let count=1,last=-1;
-  for(let st=0;st<400&&count<target;st++){const ds=[0,1,2,3].sort(()=>r()-.5);let done=false;
-   for(const d of ds){if(d===(last+2)%4&&r()<.7)continue;const x=p%W,y=(p/W)|0;let len=1+Math.floor(r()*maxL),cells=[];
-    // follow existing slide first: if next cells are already open we must pass through them
-    let cx=x,cy=y;for(let k=0;k<30;k++){const nx=cx+DX[d],ny=cy+DY[d];if(!inner(nx,ny)||res[ny*W+nx])break;const c=ny*W+nx;if(cells.length>=len&&!open[c])break;cells.push(c);cx=nx;cy=ny}
-    if(!cells.length)continue;const ex=cx+DX[d],ey=cy+DY[d],stop=ey*W+ex;if(inner(ex,ey)){if(open[stop])continue;res[stop]=1}
-    cells.forEach(c=>{if(!open[c]){open[c]=1;count++}});moves.push(d);p=cells[cells.length-1];last=d;done=true;break}
-   if(!done)break}
-  // validate by replaying the moves
-  const Lv={W,H,open,start};let q=start;const painted=new Uint8Array(W*H);painted[q]=1;let ok=true;for(const d of moves){const n=slide(Lv,open,q,d);if(!n.length){ok=false;break}n.forEach(c=>painted[c]=1);q=n[n.length-1]}
-  const total=open.reduce((a,b)=>a+b,0);if(!ok||painted.reduce((a,b)=>a+b,0)!==total)continue;
-  // every reachable stop must be able to get back to start (no dead ends)
-  const reach=p0=>{const seen=new Set([p0]),qq=[p0];while(qq.length){const a=qq.pop();for(let d=0;d<4;d++){const n=slide(Lv,open,a,d);if(n.length){const e=n[n.length-1];if(!seen.has(e)){seen.add(e);qq.push(e)}}}}return seen};
-  const all=reach(start);let strong=true;for(const s0 of all){if(!reach(s0).has(start)){strong=false;break}}if(!strong)continue;
-  const score=total+moves.length*.5;if(!best.lv||score>best.score){best.score=score;best.lv={W,H,open,start,sol:moves,total,world:Math.floor(i/PER)}}
-  if(total>=target*.9)break}
- const lv=best.lv;lv.par=Math.min(lv.sol.length,greedyLen(lv));return lv}
-function nextHint(L,open,pos,painted){// BFS over stop positions; first move of shortest path that paints something new
- const seen=new Map([[pos,-1]]),qu=[[pos,-1]];while(qu.length){const [p,first]=qu.shift();for(let d=0;d<4;d++){const n=slide(L,open,p,d);if(!n.length)continue;const f=first<0?d:first;if(n.some(c=>!painted[c]))return f;const e=n[n.length-1];if(!seen.has(e)){seen.set(e,f);qu.push([e,f])}}}return -1}
-function greedyLen(L){const painted=new Uint8Array(L.W*L.H);let p=L.start,k=0;painted[p]=1;for(let g=0;g<500;g++){if(painted.reduce((a,b)=>a+b,0)===L.total)return k;const d=nextHint(L,L.open,p,painted);if(d<0)return 999;const n=slide(L,L.open,p,d);n.forEach(c=>painted[c]=1);p=n[n.length-1];k++}return 999}
-const LV=[];const getLv=i=>LV[i]||(LV[i]=makeLevel(i));
+const EXTRA={
+es:{left:'Quedan',out:'¡Sin movimientos!',outTxt:'Te has quedado sin movimientos',plus3:'+3 movimientos ▶',retry:'Reintentar',mud:'🟤 Barro: Rolly se frena al pisarlo',arrow:'➡️ Flechas: cambian la dirección de Rolly',portal:'🌀 Portales: entra por uno y sale por el otro',crack:'🧊 Este suelo se rompe: solo se puede pisar una vez',plan:'¡Piensa! Tienes movimientos limitados'},
+en:{left:'Left',out:'Out of moves!',outTxt:'You ran out of moves',plus3:'+3 moves ▶',retry:'Retry',mud:'🟤 Mud: Rolly stops when it lands on it',arrow:'➡️ Arrows change Rolly’s direction',portal:'🌀 Portals: go in one, come out the other',crack:'🧊 This floor breaks: you can only roll on it once',plan:'Think ahead! Moves are limited'},
+fr:{left:'Reste',out:'Plus de coups !',outTxt:'Tu n’as plus de coups',plus3:'+3 coups ▶',retry:'Réessayer',mud:'🟤 Boue : Rolly s’arrête dessus',arrow:'➡️ Les flèches changent la direction',portal:'🌀 Portails : entre dans l’un, sors par l’autre',crack:'🧊 Ce sol se casse : un seul passage',plan:'Réfléchis ! Coups limités'},
+de:{left:'Übrig',out:'Keine Züge mehr!',outTxt:'Du hast keine Züge mehr',plus3:'+3 Züge ▶',retry:'Nochmal',mud:'🟤 Schlamm: Rolly bleibt darauf stehen',arrow:'➡️ Pfeile ändern die Richtung',portal:'🌀 Portale: rein in eins, raus aus dem anderen',crack:'🧊 Dieser Boden bricht: nur einmal befahrbar',plan:'Denk nach! Züge sind begrenzt'},
+it:{left:'Restano',out:'Mosse finite!',outTxt:'Hai finito le mosse',plus3:'+3 mosse ▶',retry:'Riprova',mud:'🟤 Fango: Rolly si ferma sopra',arrow:'➡️ Le frecce cambiano direzione',portal:'🌀 Portali: entri da uno ed esci dall’altro',crack:'🧊 Questo pavimento si rompe: un solo passaggio',plan:'Pensa! Le mosse sono limitate'},
+pt:{left:'Restam',out:'Sem jogadas!',outTxt:'Ficaste sem jogadas',plus3:'+3 jogadas ▶',retry:'Tentar de novo',mud:'🟤 Lama: o Rolly para em cima',arrow:'➡️ As setas mudam a direção',portal:'🌀 Portais: entra num, sai pelo outro',crack:'🧊 Este chão parte-se: só uma passagem',plan:'Pensa! Jogadas limitadas'}};
+const X=k=>((EXTRA[(navigator.language||'es').slice(0,2)]||{})[k])||EXTRA.en[k];
+document.querySelectorAll('[data-t=left]').forEach(e=>e.textContent=X('left'));
+const E=window.RollyEngine,LV=[];
+function getLv(i){if(LV[i])return LV[i];const d=ROLLY_LEVELS[i],t=d.t.split('').map(Number),a=new Array(t.length).fill(0);for(const k in d.a)a[+k]=d.a[k];
+ const L={W:d.W,H:d.H,t,a,start:d.start,par:d.par,world:d.world,total:t.filter(v=>v).length};L.limit=d.par+Math.max(1,4-Math.floor(i/25));
+ const has=v=>t.includes(v);L.intro=[has(5)&&'crack',has(4)&&'portal',has(3)&&'arrow',has(2)&&'mud'].filter(Boolean);return LV[i]=L}
 
 // ---------- UI ----------
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden')}
@@ -75,55 +61,82 @@ function openMap(){show('map');setBg(WORLDS[0].bg);$('mapStars').textContent=tot
   Wd.appendChild(d);if(w===scrollW)setTimeout(()=>{const c=d.querySelector('.cur');(c||d).scrollIntoView({block:'center'})},60)})}
 
 // ---------- play ----------
-const cv=$('cv'),cx=cv.getContext('2d');let L,cur=0,pos,painted,pcount,moves,hist,anim=null,S=40,ox=0,oy=0,dpr=1,parts=[],squash=0,hintDir=-1,winsAd=0,shake=0,face=0,paintT;
+const cv=$('cv'),cx=cv.getContext('2d');let L,cur=0,st,moves,hist,anim=null,S=40,ox=0,oy=0,dpr=1,parts=[],squash=0,hintDir=-1,winsAd=0,shake=0,paintT,lastD=1,pops=[];
 function start(i){cur=i;L=getLv(i);setBg(WORLDS[L.world].bg);show('play');if(soundOn&&A){if(!A.active)A.enable(true);A.setWorld(L.world%8)}
- $('lvlName').textContent=`${WORLDS[L.world].em} ${T.level} ${i+1}`;pos=L.start;painted=new Uint8Array(L.W*L.H);painted[pos]=1;paintT=new Float32Array(L.W*L.H);paintT[pos]=1;pcount=1;moves=0;hist=[];anim=null;parts=[];hintDir=-1;
- $('tip').textContent=i===0?T.tip1:i===1?T.tip2:'';$('hints').textContent=save.hints;layout();hud()}
-function hud(){$('moves').textContent=moves;$('progFill').style.width=(pcount/L.total*100)+'%'}
-function layout(){paintGrad=null;const r=$('boardWrap').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px';
- S=Math.floor(Math.min((r.width-16)/L.W,(r.height-16)/L.H,56));ox=(r.width-S*L.W)/2;oy=(r.height-S*L.H)/2}
+ $('lvlName').textContent=`${WORLDS[L.world].em} ${T.level} ${i+1}`;st=E.init(L);paintT=new Float32Array(L.W*L.H);paintT[L.start]=1;moves=0;hist=[];anim=null;parts=[];pops=[];hintDir=-1;
+ const seen=save.seen||(save.seen={});const nw=L.intro.find(k=>!seen[k]);let tip=i===0?T.tip1:i===1?T.tip2:'';if(nw){seen[nw]=1;persist();tip=X(nw)}else if(i===2)tip=X('plan');$('tip').textContent=tip;
+ $('hints').textContent=save.hints;layout();hud()}
+function hud(){const left=L.limit-moves;$('moves').textContent=left;$('moves').parentElement.style.background=left<=1?'#ffdede':'';$('progFill').style.width=(st.n/L.total*100)+'%'}
+function layout(){const r=$('boardWrap').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;cv.style.width=r.width+'px';cv.style.height=r.height+'px';
+ S=Math.floor(Math.min((r.width-16)/L.W,(r.height-24)/L.H,58));ox=(r.width-S*L.W)/2;oy=(r.height-S*L.H)/2;paintGrad=null}
 function rr(x,y,w,h,rad){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,rad):cx.rect(x,y,w,h)}
-let paintGrad=null;function draw(t){const wd=WORLDS[L.world];cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,cv.width,cv.height);let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake*=.85;if(shake<.3)shake=0}cx.translate(ox+sx,oy+sy);
- // board base
+const cxy=c=>[(c%L.W+.5)*S,(((c/L.W)|0)+.5)*S];
+let paintGrad=null;
+function drawTile(c,t,wd){const x=(c%L.W)*S,y=((c/L.W)|0)*S,tp=L.t[c];
+ const broken=tp===5&&st.painted[c]&&c!==st.pos&&!(anim&&anim.upto<anim.path.length&&anim.path.slice(0,anim.upto).slice(-1)[0]===c);
+ if(broken){cx.fillStyle='#2a2238';rr(x+2,y+2,S-4,S-4,S*.25);cx.fill();cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+S*.3,y+S*.3);cx.lineTo(x+S*.55,y+S*.5);cx.lineTo(x+S*.4,y+S*.72);cx.stroke();return}
+ cx.fillStyle=wd.floor;cx.fillRect(x-.5,y-.5,S+1,S+1);
+ if(st.painted[c]){const k=Math.min(1,(t-paintT[c])/220);cx.fillStyle=paintGrad||(paintGrad=(()=>{const g=cx.createLinearGradient(0,0,0,L.H*S);g.addColorStop(0,wd.paint[1]);g.addColorStop(1,wd.paint[0]);return g})());const m=(1-k)*S*.5;if(k>=1)cx.fillRect(x-.5,y-.5,S+1,S+1);else{rr(x+m,y+m,S-2*m,S-2*m,S*.3*(1-k));cx.fill()}}
+ else if(tp===1){cx.fillStyle='rgba(0,0,0,.06)';cx.beginPath();cx.arc(x+S/2,y+S/2,S*.07,0,7);cx.fill()}
+ const mx=x+S/2,my=y+S/2;
+ if(tp===2){cx.fillStyle='#8a5a32';cx.beginPath();for(let q=0;q<9;q++){const an=q/9*6.283,rr2=S*(.32+.06*Math.sin(q*2.3));q?cx.lineTo(mx+Math.cos(an)*rr2,my+Math.sin(an)*rr2):cx.moveTo(mx+Math.cos(an)*rr2,my+Math.sin(an)*rr2)}cx.closePath();cx.fill();cx.fillStyle='#a87444';cx.beginPath();cx.arc(mx-S*.08,my-S*.08,S*.12,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.arc(mx+S*.1,my-S*.12,S*.05,0,7);cx.fill()}
+ if(tp===3){const d=L.a[c];cx.save();cx.translate(mx,my);cx.rotate(d*Math.PI/2);cx.fillStyle='rgba(255,170,0,.25)';rr(-S*.38,-S*.38,S*.76,S*.76,S*.18);cx.fill();const b=Math.sin(t/180)*S*.05;cx.fillStyle='#ff9f1c';cx.strokeStyle='#fff';cx.lineWidth=S*.05;
+  for(const o of[-.14,.12]){cx.beginPath();cx.moveTo(-S*.16+o*S+b,-S*.2);cx.lineTo(S*.06+o*S+b,0);cx.lineTo(-S*.16+o*S+b,S*.2);cx.lineWidth=S*.1;cx.strokeStyle='#ff9f1c';cx.lineCap='round';cx.lineJoin='round';cx.stroke()}cx.restore()}
+ if(tp===4){const pid=Math.min(c,L.a[c]),hue=(pid*67)%360;cx.save();cx.translate(mx,my);cx.rotate(t/500);for(let q=0;q<3;q++){cx.strokeStyle=`hsla(${hue},90%,${55+q*12}%,.95)`;cx.lineWidth=S*.07;cx.beginPath();cx.arc(0,0,S*(.34-q*.09),q*2,q*2+4.4);cx.stroke()}cx.fillStyle=`hsl(${hue},90%,30%)`;cx.beginPath();cx.arc(0,0,S*.09,0,7);cx.fill();cx.restore()}
+ if(tp===5&&!st.painted[c]){cx.fillStyle='#cfe9ff';rr(x+3,y+3,S-6,S-6,S*.2);cx.fill();cx.strokeStyle='#8fb7dc';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+S*.25,y+S*.3);cx.lineTo(x+S*.48,y+S*.48);cx.lineTo(x+S*.38,y+S*.7);cx.moveTo(x+S*.48,y+S*.48);cx.lineTo(x+S*.74,y+S*.42);cx.stroke()}}
+function draw(t){const wd=WORLDS[L.world];cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,cv.width,cv.height);let sx=0,sy=0;if(shake>0){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake*=.85;if(shake<.3)shake=0}cx.translate(ox+sx,oy+sy);
+ // advance animation
+ let bx,by,stx=1,sty=1;
+ if(anim){const el=t-anim.t0,stepT=anim.stepT;const fpos=Math.min(anim.path.length,el/stepT);const upto=Math.floor(fpos+.001);
+  for(let q=anim.upto;q<upto;q++){const c=anim.path[q];if(!anim.prevPainted[c]&&!st._shown[c]){st._shown[c]=1;paintT[c]=t;sfx('tile');anim.count++}}anim.upto=upto;
+  const i0=Math.max(0,Math.floor(fpos)-1),fromC=Math.floor(fpos)===0?anim.from:anim.path[Math.floor(fpos)-1],toC=anim.path[Math.min(anim.path.length-1,Math.floor(fpos))];
+  const [fx,fy]=cxy(fromC),[tx,ty]=cxy(toC),f=fpos-Math.floor(fpos),adj=Math.abs(fromC%L.W-toC%L.W)+Math.abs(((fromC/L.W)|0)-((toC/L.W)|0))<=1;
+  if(adj){bx=fx+(tx-fx)*f;by=fy+(ty-fy)*f}else{bx=f<.5?fx:tx;by=f<.5?fy:ty}
+  const horiz=Math.abs(tx-fx)>Math.abs(ty-fy);stx=horiz?1.16:.88;sty=horiz?.88:1.16;if(Math.random()<.5)parts.push({x:bx,y:by,vx:(Math.random()-.5)*1.5,vy:(Math.random()-.5)*1.5,l:.7,s:S*.12,c:wd.paint[1]});
+  if(fpos>=anim.path.length){finishMove(t,bx,by)}}
+ else{[bx,by]=cxy(st.pos)}
+ // board
  cx.fillStyle=wd.wallD;rr(-6,-2,L.W*S+12,L.H*S+12,S*.4);cx.fill();cx.fillStyle=wd.wall;rr(-6,-6,L.W*S+12,L.H*S+12,S*.4);cx.fill();
- for(let c=0;c<L.W*L.H;c++){if(!L.open[c])continue;const x=(c%L.W)*S,y=((c/L.W)|0)*S;cx.fillStyle=wd.floor;cx.fillRect(x-.5,y-.5,S+1,S+1);
-  if(painted[c]){const k=Math.min(1,(t-paintT[c])/220);cx.fillStyle=paintGrad||(paintGrad=(()=>{const g=cx.createLinearGradient(0,0,0,L.H*S);g.addColorStop(0,wd.paint[1]);g.addColorStop(1,wd.paint[0]);return g})());const m=(1-k)*S*.5;if(k>=1){cx.fillRect(x-.5,y-.5,S+1,S+1)}else{rr(x+m,y+m,S-2*m,S-2*m,S*.3*(1-k));cx.fill()}
-   if(k<1){cx.fillStyle=`rgba(255,255,255,${.6*(1-k)})`;rr(x+1,y+1,S-2,S-2,S*.22);cx.fill()}} else {cx.fillStyle='rgba(0,0,0,.05)';cx.beginPath();cx.arc(x+S/2,y+S/2,S*.07,0,7);cx.fill()}}
- // wall inner shadows (top edge of open cells under walls)
- cx.fillStyle='rgba(0,0,0,.10)';for(let c=0;c<L.W*L.H;c++){if(!L.open[c])continue;const x=(c%L.W)*S,y=((c/L.W)|0)*S;if(c-L.W<0||!L.open[c-L.W])cx.fillRect(x,y,S,S*.12);if(c%L.W===0||!L.open[c-1])cx.fillRect(x,y,S*.08,S)}
- // hint arrow
- if(hintDir>=0&&!anim){const x=(pos%L.W+.5)*S,y=(((pos/L.W)|0)+.5)*S,a=hintDir*Math.PI/2,b=Math.sin(t/150)*S*.12;cx.save();cx.translate(x+Math.cos(a)*(S*.85+b),y+Math.sin(a)*(S*.85+b));cx.rotate(a);cx.fillStyle='#fff';cx.strokeStyle=wd.paint[0];cx.lineWidth=3;cx.beginPath();cx.moveTo(S*.3,0);cx.lineTo(-S*.15,-S*.25);cx.lineTo(-S*.15,S*.25);cx.closePath();cx.fill();cx.stroke();cx.restore()}
- // particles
- parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l-=.03;cx.globalAlpha=Math.max(0,p.l);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,Math.max(.1,p.s*p.l),0,7);cx.fill()}cx.globalAlpha=1;
- // ball
- let bx=(pos%L.W+.5)*S,by=(((pos/L.W)|0)+.5)*S,stx=1,sty=1;
- if(anim){const k=Math.min(1,(t-anim.t0)/anim.dur),e=k*k*(3-2*k)*.35+k*.65,fx=(anim.from%L.W+.5)*S,fy=(((anim.from/L.W)|0)+.5)*S,tx=(anim.to%L.W+.5)*S,ty=(((anim.to/L.W)|0)+.5)*S;bx=fx+(tx-fx)*e;by=fy+(ty-fy)*e;
-  const upto=k>=1?anim.cells.length:Math.floor(e*anim.cells.length+.5);for(let q=0;q<upto;q++){const c=anim.cells[q];if(!painted[c]){painted[c]=1;paintT[c]=t;pcount++;hud();sfx('tile')}}
-  const st=DX[anim.d]!==0;stx=st?1.18:.86;sty=st?.86:1.18;if(Math.random()<.5)parts.push({x:bx,y:by,vx:(Math.random()-.5)*1.5,vy:(Math.random()-.5)*1.5,l:.7,s:S*.12,c:wd.paint[1]});
-  if(k>=1){pos=anim.to;const d=anim.d;anim=null;squash=1;shake=4;sfx('land');for(let q=0;q<10;q++)parts.push({x:bx+DX[d]*S*.4,y:by+DY[d]*S*.4,vx:(Math.random()-.5)*4-DX[d]*2,vy:(Math.random()-.5)*4-DY[d]*2-1,l:1,s:S*.1,c:q%2?'#fff':wd.paint[0]});
-   if(pcount===L.total)setTimeout(win,350)}}
- if(squash>0){const d=lastD;const k=Math.sin(squash*Math.PI)*.22;if(DX[d]){stx=1-k;sty=1+k}else{stx=1+k;sty=1-k}squash=Math.max(0,squash-.08)}
+ const view=anim?anim.view:st.painted;const save0=st.painted;if(anim)st.painted=anim.view;
+ for(let c=0;c<L.W*L.H;c++)if(L.t[c])drawTile(c,t,wd);
+ st.painted=save0;
+ cx.fillStyle='rgba(0,0,0,.10)';for(let c=0;c<L.W*L.H;c++){if(!L.t[c])continue;const x=(c%L.W)*S,y=((c/L.W)|0)*S;if(c-L.W<0||!L.t[c-L.W])cx.fillRect(x,y,S,S*.12);if(c%L.W===0||!L.t[c-1])cx.fillRect(x,y,S*.08,S)}
+ if(hintDir>=0&&!anim){const a=hintDir*Math.PI/2,b=Math.sin(t/150)*S*.12;cx.save();cx.translate(bx+Math.cos(a)*(S*.85+b),by+Math.sin(a)*(S*.85+b));cx.rotate(a);cx.fillStyle='#fff';cx.strokeStyle=wd.paint[0];cx.lineWidth=3;cx.beginPath();cx.moveTo(S*.3,0);cx.lineTo(-S*.15,-S*.25);cx.lineTo(-S*.15,S*.25);cx.closePath();cx.fill();cx.stroke();cx.restore()}
+ parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l-=.03;cx.globalAlpha=Math.max(0,Math.min(1,p.l));cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,Math.max(.1,p.s*p.l),0,7);cx.fill()}cx.globalAlpha=1;
+ pops=pops.filter(p=>t-p.t0<900);for(const p of pops){const k=(t-p.t0)/900;cx.globalAlpha=1-k;cx.font=`900 ${Math.round(S*.55)}px system-ui`;cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(p.txt,p.x,p.y-k*S);cx.fillStyle=wd.paint[0];cx.fillText(p.txt,p.x,p.y-k*S)}cx.globalAlpha=1;
+ if(squash>0){const k=Math.sin(squash*Math.PI)*.22;if(DX[lastD]){stx=1-k;sty=1+k}else{stx=1+k;sty=1-k}squash=Math.max(0,squash-.08)}
  cx.save();cx.translate(bx,by);cx.fillStyle='rgba(0,0,0,.18)';cx.beginPath();cx.ellipse(0,S*.3,S*.3,S*.1,0,0,7);cx.fill();cx.scale(stx,sty);
  const R=S*.36,g=cx.createRadialGradient(-R*.35,-R*.4,R*.1,0,0,R);g.addColorStop(0,'#ffffff');g.addColorStop(.25,wd.ball[0]);g.addColorStop(1,wd.ball[1]);cx.fillStyle=g;cx.beginPath();cx.arc(0,0,R,0,7);cx.fill();cx.strokeStyle='rgba(0,0,0,.15)';cx.lineWidth=2;cx.stroke();
  const lx=DX[lastD]*R*.22,ly=DY[lastD]*R*.22,blink=(t%3200)<120;cx.fillStyle='#fff';for(const s of[-1,1]){cx.beginPath();cx.ellipse(lx+s*R*.3,ly-R*.08,R*.2,blink?R*.04:R*.24,0,0,7);cx.fill()}
  if(!blink){cx.fillStyle='#1b1b2f';for(const s of[-1,1]){cx.beginPath();cx.arc(lx*1.4+s*R*.3,ly*1.4-R*.04,R*.11,0,7);cx.fill()}}
  cx.strokeStyle='#1b1b2f';cx.lineWidth=2;cx.beginPath();cx.arc(lx,ly+R*.28,R*.16,.2,Math.PI-.2);cx.stroke();cx.fillStyle='rgba(255,120,150,.5)';for(const s of[-1,1]){cx.beginPath();cx.arc(lx+s*R*.55,ly+R*.22,R*.1,0,7);cx.fill()}
  cx.restore()}
-let lastD=1;
-function move(d){if(anim||!L||$('play').classList.contains('hidden')||!$('modal').classList.contains('hidden'))return;const n=slide(L,L.open,pos,d);if(!n.length){shake=2;sfx('impact');return}
- hist.push({pos,painted:painted.slice(),pcount,moves});moves++;hintDir=-1;lastD=d;$('tip').textContent='';anim={from:pos,to:n[n.length-1],cells:n,d,t0:performance.now(),dur:Math.max(140,n.length*55)};sfx('swap');hud()}
+function move(d){if(anim||!L||$('play').classList.contains('hidden')||!$('modal').classList.contains('hidden'))return;if(moves>=L.limit){outOfMoves();return}
+ const ns=E.apply(L,st,d);if(!ns){shake=2;sfx('impact');return}
+ hist.push({st,moves});moves++;hintDir=-1;lastD=d;$('tip').textContent='';
+ const view=st.painted.slice();st._shown=new Uint8Array(L.W*L.H);const prev=st.painted;
+ anim={from:st.pos,path:ns.path,t0:performance.now(),stepT:Math.max(38,Math.min(70,420/ns.path.length)),upto:0,ns,prevPainted:prev,view,count:0};
+ // painted view grows as ball passes
+ anim.view=new Proxy(view,{get:(o,k)=>{if(typeof k==='string'&&/^\d+$/.test(k)){const c=+k;return o[c]||(st._shown&&st._shown[c])?1:0}return o[k]}});
+ sfx('swap');hud()}
+function finishMove(t,bx,by){const ns=anim.ns,d=ns.d,n=anim.count;anim=null;st={pos:ns.pos,painted:ns.painted,n:ns.n};lastD=d;squash=1;shake=4;sfx('land');
+ for(let q=0;q<10;q++)parts.push({x:bx+DX[d]*S*.4,y:by+DY[d]*S*.4,vx:(Math.random()-.5)*4-DX[d]*2,vy:(Math.random()-.5)*4-DY[d]*2-1,l:1,s:S*.1,c:q%2?'#fff':WORLDS[L.world].paint[0]});
+ if(n>=5){pops.push({txt:'+'+n,x:bx,y:by-S*.4,t0:t});if(n>=8)sfx('crystal')}
+ hud();if(st.n===L.total)setTimeout(win,350);else if(moves>=L.limit)setTimeout(outOfMoves,500)}
+function outOfMoves(){sfx('impact');modal(`<div style="font-size:60px">😵</div><h2>${X('out')}</h2><p>${X('outTxt')}</p><div class="col"><button class="btn green" id="m3">${X('plus3')}</button><button class="btn" id="rt">${X('retry')}</button><button class="btn ghost" id="mp">${T.map}</button></div>`);
+ $('m3').onclick=()=>{const g=()=>{L.limit+=3;closeModal();hud()};window.BroboxAds&&BroboxAds.rewarded?BroboxAds.rewarded(g):g()};$('rt').onclick=()=>{closeModal();start(cur)};$('mp').onclick=()=>{closeModal();scrollW=L.world;openMap()}}
 let tStart=null;cv.addEventListener('pointerdown',e=>{tStart={x:e.clientX,y:e.clientY}});addEventListener('pointerup',e=>{if(!tStart)return;const dx=e.clientX-tStart.x,dy=e.clientY-tStart.y;tStart=null;if(Math.hypot(dx,dy)<18)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3))});
 addEventListener('pointermove',e=>{if(!tStart)return;const dx=e.clientX-tStart.x,dy=e.clientY-tStart.y;if(Math.hypot(dx,dy)>40){tStart=null;move(Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3))}});
 addEventListener('keydown',e=>{const k={ArrowRight:0,ArrowDown:1,ArrowLeft:2,ArrowUp:3}[e.key];if(k!==undefined)move(k)});
-function win(){const stars=moves<=L.par?3:moves<=L.par+3?2:1,k='L'+cur,prev=save.stars[k]||0;save.stars[k]=Math.max(prev,stars);const bonus=stars*5+(prev?0:10);save.coins+=bonus;save.unlocked=Math.max(save.unlocked,Math.min(NLV,cur+2));persist();sfx('victory');
+function win(){const stars=moves<=L.par?3:moves<=L.par+1?2:1,k='L'+cur,prev=save.stars[k]||0;save.stars[k]=Math.max(prev,stars);const bonus=stars*5+(prev?0:10);save.coins+=bonus;save.unlocked=Math.max(save.unlocked,Math.min(NLV,cur+2));persist();sfx('victory');
  for(let q=0;q<60;q++)parts.push({x:L.W*S/2,y:L.H*S/2,vx:(Math.random()-.5)*12,vy:-Math.random()*10,l:1.4,s:5,c:['#ff5fa2','#ffd23f','#2fe0c5','#7d5cff','#fff'][q%5]});
- setTimeout(()=>{modal(`<div style="font-size:64px">${WORLDS[L.world].em}</div><h2>${T.win[Math.floor(Math.random()*4)]}</h2><div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('')}</div><p>${T.moves} ${moves} · 🪙 +${bonus}</p><div class="col"><button class="btn green" id="dblB">🪙 ×2 ▶</button><button class="btn big" id="nextB">${T.next}</button><div class="row"><button class="btn ghost" id="againB">${T.again}</button><button class="btn ghost" id="mapB">${T.map}</button></div></div>`);
+ setTimeout(()=>{modal(`<div style="font-size:64px">${WORLDS[L.world].em}</div><h2>${T.win[Math.floor(Math.random()*4)]}</h2><div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('')}</div><p>${T.moves} ${moves} / ${L.par} · 🪙 +${bonus}</p><div class="col"><button class="btn green" id="dblB">🪙 ×2 ▶</button><button class="btn big" id="nextB">${T.next}</button><div class="row"><button class="btn ghost" id="againB">${T.again}</button><button class="btn ghost" id="mapB">${T.map}</button></div></div>`);
  $('nextB').onclick=()=>{closeModal();cur+1<NLV?start(cur+1):openMap()};$('againB').onclick=()=>{closeModal();start(cur)};$('mapB').onclick=()=>{closeModal();scrollW=L.world;openMap()};
  $('dblB').onclick=()=>{const b=$('dblB');if(b.disabled)return;b.disabled=true;b.style.opacity=.5;const g=()=>{save.coins+=bonus;persist();toast('🪙 +'+bonus)};window.BroboxAds&&BroboxAds.rewarded?BroboxAds.rewarded(g):g()};
  if(++winsAd>=3&&window.BroboxAds&&BroboxAds.interstitial){winsAd=0;try{BroboxAds.interstitial()}catch(e){}}},700)}
-$('undoBtn').onclick=()=>{if(anim||!hist.length)return;const h=hist.pop();pos=h.pos;painted=h.painted;pcount=h.pcount;moves=h.moves+1;hintDir=-1;hud();sfx('swap')};
+$('undoBtn').onclick=()=>{if(anim||!hist.length)return;const h=hist.pop();st=h.st;moves=h.moves;hintDir=-1;hud();sfx('swap')};
 $('restartBtn').onclick=()=>{if(!anim)start(cur)};
-$('hintBtn').onclick=()=>{if(anim)return;const go=()=>{hintDir=nextHint(L,L.open,pos,painted);if(hintDir<0)toast('↶ '+T.undo);sfx('crystal')};if(save.hints>0){save.hints--;persist();$('hints').textContent=save.hints;go()}else if(window.BroboxAds&&BroboxAds.rewarded){toast(T.noHints);BroboxAds.rewarded(()=>{save.hints+=2;persist();$('hints').textContent=save.hints;go()})}else go()};
+$('hintBtn').onclick=()=>{if(anim)return;const go=()=>{const s=E.solve(L,st,30000);hintDir=s&&s.length?s[0]:-1;if(hintDir<0)toast('↶ '+T.undo);sfx('crystal')};if(save.hints>0){save.hints--;persist();$('hints').textContent=save.hints;go()}else if(window.BroboxAds&&BroboxAds.rewarded){toast(T.noHints);BroboxAds.rewarded(()=>{save.hints+=2;persist();$('hints').textContent=save.hints;go()})}else go()};
 $('pauseBtn').onclick=()=>{modal(`<h2>${T.pause}</h2><div class="col"><button class="btn big" id="resB">${T.resume}</button><button class="btn ghost" id="quitB">${T.quit}</button></div>`);$('resB').onclick=closeModal;$('quitB').onclick=()=>{closeModal();scrollW=L.world;openMap()}};
 $('playBtn').onclick=()=>{if(soundOn&&A&&!A.active)A.enable(true);scrollW=Math.floor((save.unlocked-1)/PER);openMap()};
 $('mapBack').onclick=()=>{setBg(WORLDS[0].bg);show('title')};
@@ -141,5 +154,5 @@ function daily(){const d=new Date().toISOString().slice(0,10);if(save.daily===d)
 daily();
 function loop(t){if(L&&!$('play').classList.contains('hidden'))draw(t);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 addEventListener('resize',()=>{if(L)layout()});
-if(location.hash==='#test')window.__test={start,move,state:()=>({pcount,total:L.total,moves,par:L.par,sol:L.sol.length,anim:!!anim}),hint:()=>nextHint(L,L.open,pos,painted),lv:i=>{const l=getLv(i);return[l.W,l.H,l.total,l.sol.length,l.par]}};
+if(location.hash==='#test')window.__test={start,move,state:()=>({n:st.n,total:L.total,moves,par:L.par,limit:L.limit,anim:!!anim}),sol:()=>ROLLY_LEVELS[cur].sol.split('').map(Number),hint:()=>{const s=E.solve(L,st,30000);return s&&s.length?s[0]:-1}};
 })();
