@@ -21,7 +21,7 @@ const T=LANGS[(navigator.language||'es').slice(0,2)]||LANGS.en;
 document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(typeof v==='string')e.textContent=v});
 const PER=20,NLV=100;
 const WORLDS=[
- {em:'🍭',bg:'linear-gradient(#ffd1e6,#fff0f7)',wall:'#ff8fc1',wallD:'#d9619a',floor:'#fff7fb',paint:['#ff5fa2','#ffa3c9'],ball:['#9b7bff','#6a4bff'],card:'#ffe0ef'},
+ {em:'🍭',bg:'linear-gradient(#ffd1e6,#fff0f7)',wall:'#b98cf5',wallD:'#8f5fd6',floor:'#fff7fb',paint:['#ff5fa2','#ffa3c9'],ball:['#9b7bff','#6a4bff'],card:'#ffe0ef'},
  {em:'🌷',bg:'linear-gradient(#c9f2c4,#f2fff0)',wall:'#62c370',wallD:'#3f9a4d',floor:'#fbfff7',paint:['#ffb02e','#ffd77a'],ball:['#ff7aa8','#e0407a'],card:'#dcf7d8'},
  {em:'🐠',bg:'linear-gradient(#9fe3ff,#e6f8ff)',wall:'#2f9ee0',wallD:'#1f73ad',floor:'#f4fcff',paint:['#ff7a59','#ffb39f'],ball:['#ffe066','#f5b400'],card:'#d7f1ff'},
  {em:'🪐',bg:'linear-gradient(#2c1f66,#5a3fb0)',wall:'#7d5cff',wallD:'#4c33b8',floor:'#ece6ff',paint:['#2fe0c5','#9cf5e6'],ball:['#ff8fc1','#e0407a'],card:'#e5dcff'},
@@ -132,7 +132,7 @@ $('tCoins').textContent=save.coins;
 // title hero: rolling ball painting a stripe
 (function(){const h=$('heroCv'),c=h.getContext('2d');h.width=600;h.height=320;let t0=performance.now();function f(t){const k=((t-t0)/2400)%1;c.clearRect(0,0,600,320);c.fillStyle='#ffffffaa';c.beginPath();c.roundRect?c.roundRect(20,170,560,70,35):c.rect(20,170,560,70);c.fill();
  const x=60+k*480;const g=c.createLinearGradient(0,170,0,240);g.addColorStop(0,'#ffa3c9');g.addColorStop(1,'#ff5fa2');c.fillStyle=g;c.beginPath();c.roundRect?c.roundRect(30,178,x-30,54,27):c.rect(30,178,x-30,54);c.fill();
- c.save();c.translate(x,150+Math.abs(Math.sin(k*Math.PI*6))*-20);const R=56,gg=c.createRadialGradient(-20,-22,5,0,0,R);gg.addColorStop(0,'#fff');gg.addColorStop(.3,'#ffa3c9');gg.addColorStop(1,'#ff5fa2');c.fillStyle=gg;c.beginPath();c.arc(0,0,R,0,7);c.fill();
+ c.save();c.translate(x,150+Math.abs(Math.sin(k*Math.PI*6))*-20);const R=56,gg=c.createRadialGradient(-20,-22,5,0,0,R);gg.addColorStop(0,'#fff');gg.addColorStop(.3,'#ffe066');gg.addColorStop(1,'#f5a400');c.fillStyle=gg;c.beginPath();c.arc(0,0,R,0,7);c.fill();
  c.fillStyle='#fff';for(const s of[-1,1]){c.beginPath();c.ellipse(10+s*17,-6,11,13,0,0,7);c.fill()}c.fillStyle='#1b1b2f';for(const s of[-1,1]){c.beginPath();c.arc(14+s*17,-4,6,0,7);c.fill()}c.strokeStyle='#1b1b2f';c.lineWidth=4;c.beginPath();c.arc(10,14,10,.2,Math.PI-.2);c.stroke();c.restore();
  if(!$('title').classList.contains('hidden'))requestAnimationFrame(f);else setTimeout(()=>requestAnimationFrame(f),500)}requestAnimationFrame(f)})();
 function daily(){const d=new Date().toISOString().slice(0,10);if(save.daily===d)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);save.streak=save.daily===y?Math.min(7,save.streak+1):1;save.daily=d;const c=5*save.streak;
