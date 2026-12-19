@@ -105,8 +105,8 @@ function buildRoom(i){
   const blanket = new THREE.Mesh(new THREE.CapsuleGeometry(.45, 1.2, 6, 14), new THREE.MeshStandardMaterial({ color:0x6d8bd6, roughness:.9 })); blanket.rotation.z = Math.PI/2; blanket.scale.set(1, 1, .75); blanket.position.set(.25, .15, 0); blanket.castShadow = true; dad.add(blanket); dad.userData.blanket = blanket; dad.userData.body = head;
   dad.userData.zz = []; for(let k=0;k<3;k++){ const z = makeZ(); z.position.set(-1.1, .6, 0); dad.add(z); dad.userData.zz.push(z); }
   // kid
-  kid = actor('Kid', .9, { Main:0x60a5fa, Main2:0xfde68a }); kid.play('Idle');
-  const cap = new THREE.Mesh(new THREE.ConeGeometry(.13, .32, 14), new THREE.MeshStandardMaterial({ color:0xfacc15 })); cap.position.set(0, .98, -.02); cap.rotation.x = -.35; const pom = new THREE.Mesh(new THREE.SphereGeometry(.05,10,8), new THREE.MeshStandardMaterial({ color:0xffffff })); pom.position.set(0,.14,0); cap.add(pom); kid.root.add(cap);
+  kid = actor('Kid', 1.05, { Main:0x60a5fa, Main2:0xfde68a }); kid.play('Idle');
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(.13, .32, 14), new THREE.MeshStandardMaterial({ color:0xfacc15 })); cap.position.set(0, .98, -.02); cap.scale.setScalar(.95); cap.rotation.x = -.35; const pom = new THREE.Mesh(new THREE.SphereGeometry(.05,10,8), new THREE.MeshStandardMaterial({ color:0xffffff })); pom.position.set(0,.14,0); cap.add(pom); kid.root.add(cap);
   group.add(kid.root);
   // items
   for(const it of L.items){ const o = makeItem(it.k); o.position.set(cx(it.x), 0, cz(it.y)); group.add(o); itemObjs.push(o); }
@@ -134,6 +134,7 @@ function act(dx, dy){
   // collect
   L.items.forEach((it,i) => { if(!(st.mask>>i&1) && it.x===st.x && it.y===st.y){ st.mask |= 1<<i; collect(i); } });
   if(st.noise >= RULES.max){ wake(); return; }
+  if(st.noise >= RULES.max-3 && added){ dad.userData.stir = 1; sfx('pulse'); popText('?!', L.dadX, 0, '#ef4444'); if(navigator.vibrate) try{ navigator.vibrate(40); }catch{} }
   const full = (1<<L.items.length)-1;
   if(st.mask===full){ L.exitGlow.material.opacity = .55; if(st.x===L.exit.x && st.y===L.exit.y){ win(); return; } }
   hud();
@@ -170,7 +171,7 @@ let toastT = 0; function hint(s){ const h = $('hint'); h.textContent = s; h.clas
 const pops = []; function popText(s, x, y, col){ const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '900 40px Arial'; g.textAlign = 'center'; g.lineWidth = 8; g.strokeStyle = '#ffffff'; g.strokeText(s,128,44); g.fillStyle = col; g.fillText(s,128,44);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(c), transparent:true, depthTest:false })); sp.scale.set(1.4,.35,1); sp.position.set(cx(x), 1.2, cz(y)); group.add(sp); pops.push({ sp, t:0 }); }
 function hud(){ if(!st) return; $('items').innerHTML = L.items.map((it,i) => `<i class="${st.mask>>i&1?'on':''}">${({cookie:'🍪',toy:'🧸',sock:'🧦',alarm:'⏰',dog:'🐶'})[it.k]}</i>`).join('');
-  $('noiseBar').style.width = Math.min(100, st.noise/RULES.max*100)+'%'; $('steps').textContent = st.steps;
+  $('noiseBar').style.width = Math.min(100, st.noise/RULES.max*100)+'%'; document.querySelector('.pill.noise').classList.toggle('danger', st.noise >= RULES.max-3); $('steps').textContent = st.steps;
   const loud = loudNow(); const p = $('snorePill'); p.classList.toggle('loud', loud); $('snoreTxt').textContent = loud ? 'ZZZ! ✓' : t('quiet'); }
 function show(id){ for(const s of document.querySelectorAll('.screen')) s.classList.add('hidden'); if(id) $(id).classList.remove('hidden'); }
 let mapRoom = 0;
@@ -213,7 +214,7 @@ function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapse
   if(kid) kid.mixer.update(dt);
   for(const o of itemObjs){ if(!o.visible) continue; o.rotation.y += dt*1.2; if(o.userData.actor) o.userData.actor.mixer.update(dt); if(o.userData.ring) o.rotation.z = Math.sin(now*30)*.08; if(o.userData.glow) o.userData.glow.material.opacity = .45+Math.sin(now*4)*.25; }
   if(dad && st){ const loud = loudNow(); const bl = dad.userData.blanket; const br = loud ? 1+Math.sin(now*7)*.07 : 1+Math.sin(now*2.2)*.03; bl.scale.y = br;
-    const awake = dad.userData.awake; dad.userData.body.position.y = THREE.MathUtils.lerp(dad.userData.body.position.y, awake ? .75 : .32, .1); dad.userData.mouth.scale.setScalar(awake ? 2.2 : loud ? 1.3+Math.sin(now*7)*.3 : 1);
+    const awake = dad.userData.awake; if(dad.userData.stir){ dad.userData.stir = Math.max(0, dad.userData.stir-dt*1.2); dad.rotation.z = Math.sin(now*25)*.04*dad.userData.stir; } else dad.rotation.z = 0; dad.userData.body.position.y = THREE.MathUtils.lerp(dad.userData.body.position.y, awake ? .75 : .32, .1); dad.userData.mouth.scale.setScalar(awake ? 2.2 : loud ? 1.3+Math.sin(now*7)*.3 : 1);
     dad.userData.zz.forEach((z,k) => { const ph = (now*.6 + k/3)%1; z.visible = !awake; z.position.set(-1.1 + ph*.5, .6 + ph*1.3, Math.sin(ph*6+k)*.15); z.material.opacity = 1-ph; z.scale.setScalar((loud ? .5 : .28)*(.6+ph)); }); }
   for(let i=pops.length-1;i>=0;i--){ const p = pops[i]; p.t += dt; p.sp.position.y += dt*.8; p.sp.material.opacity = 1-p.t/1.1; if(p.t>1.1){ group && group.remove(p.sp); pops.splice(i,1); } }
   if(mode==='title' || mode==='map'){ camera.position.x = Math.sin(now*.15)*1.2; if(L) camera.lookAt(0,0,.6); }

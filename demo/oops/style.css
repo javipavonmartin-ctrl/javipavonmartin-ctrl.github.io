@@ -113,3 +113,5 @@ body.oops{background:#2b2350}
 .btns2{position:absolute;right:12px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:auto}
 .btns2 .mid{width:56px;height:56px;padding:0;font-size:24px}
 .bigface{font-size:64px}
+
+.pill.noise.danger{animation:shake .3s infinite}@keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
