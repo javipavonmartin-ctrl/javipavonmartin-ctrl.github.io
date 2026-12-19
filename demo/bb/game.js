@@ -166,7 +166,7 @@ function loadLevel(w, l){
   // sky + fog
   document.documentElement.style.setProperty('--sky1', '#'+new THREE.Color(W.sky[0]).getHexString());
   document.documentElement.style.setProperty('--sky2', '#'+new THREE.Color(W.sky[1]).getHexString());
-  scene.fog.color.set(W.fog);
+  scene.fog.color.set(W.fog); setWeather(W.id);
   // ground tiles (2x2x2 grass cubes) + island undersides
   const tiles = [];
   const under = new THREE.MeshStandardMaterial({ color: W.dirt, roughness:.95 });
@@ -373,6 +373,23 @@ function renderMap(){
   $('mapCoins').textContent = save.coins;
   $('mapWorldName').textContent = worldName(mapWorld);
 }
+
+// ---------- ambient weather per world (petals, leaves, snow, sparkles, sand, embers) ----------
+const WX = { meadow:{c:[0xffffff,0xffd1e8,0xfff4a8],n:90,v:-.6,sw:1.2,sz:.22}, beach:{c:[0xffffff,0xd8f6ff],n:60,v:.5,sw:.6,sz:.16}, forest:{c:[0x8fd45a,0xf2b84a,0xe2703a],n:80,v:-.9,sw:1.6,sz:.26},
+  snow:{c:[0xffffff],n:220,v:-1.4,sw:.8,sz:.2}, candy:{c:[0xff7ac0,0x7ad7ff,0xfff07a,0xb58cff],n:120,v:-.7,sw:1,sz:.18}, desert:{c:[0xf7d79a,0xe9b96a],n:140,v:-.2,sw:2.4,sz:.12},
+  lava:{c:[0xffb04a,0xff6a2a,0xffe07a],n:140,v:1.3,sw:.9,sz:.16}, sky:{c:[0xffffff,0xfff3a8,0xd9c8ff],n:110,v:-.3,sw:.7,sz:.18} };
+const wxTex = (()=>{ const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.5,'rgba(255,255,255,.85)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0,0,32,32); return new THREE.CanvasTexture(c); })();
+let wx = null;
+function setWeather(id){ if(wx){ scene.remove(wx.pts); wx.pts.geometry.dispose(); wx.pts.material.dispose(); wx = null; } const d = WX[id]; if(!d) return;
+  const n = d.n, pos = new Float32Array(n*3), col = new Float32Array(n*3), ph = new Float32Array(n), cc = new THREE.Color();
+  for(let i=0;i<n;i++){ pos[i*3] = (Math.random()-.5)*30; pos[i*3+1] = Math.random()*18-2; pos[i*3+2] = -3-Math.random()*25; cc.set(d.c[i%d.c.length]); col.set([cc.r,cc.g,cc.b], i*3); ph[i] = Math.random()*6.28; }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos,3)); geo.setAttribute('color', new THREE.BufferAttribute(col,3));
+  const mat = new THREE.PointsMaterial({ size:d.sz*2.6, map:wxTex, vertexColors:true, transparent:true, depthWrite:false, blending: id==='lava' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation:true });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; scene.add(pts); wx = { pts, d, ph, pos }; }
+function stepWeather(dt, now){ if(!wx) return; const { pos, d, ph } = wx, cx = camera.position.x, cz = camera.position.z, cy = camera.position.y;
+  for(let i=0;i<ph.length;i++){ let x = pos[i*3], y = pos[i*3+1], z = pos[i*3+2]; y += d.v*dt*(.7+(i%5)*.12); x += Math.sin(now*.9+ph[i])*d.sw*dt; z += Math.cos(now*.7+ph[i])*d.sw*.5*dt;
+    if(y < cy-14) y += 26; if(y > cy+12) y -= 26; if(x < cx-15) x += 30; if(x > cx+15) x -= 30; if(z < cz-28) z += 25; if(z > cz-3) z -= 25; pos[i*3] = x; pos[i*3+1] = y; pos[i*3+2] = z; }
+  wx.pts.geometry.attributes.position.needsUpdate = true; }
 function startLevel(w,l){ curW = w; curL = l; loadLevel(w,l); mode = 'play'; show('hud'); if(soundOn && A && !A.active) A.enable(true); }
 $('playBtn').onclick = () => { if(soundOn && A && !A.active) A.enable(true); const n = Math.max(0, save.unlocked-1); mapWorld = Math.floor(n/LEVELS_PER_WORLD); openMap(); };
 $('nextBtn').onclick = () => { let w = curW, l = curL+1; if(l>=LEVELS_PER_WORLD){ l = 0; w = Math.min(WORLDS.length-1, w+1); } startLevel(w,l); };
@@ -402,6 +419,7 @@ function tick(){
   const dt = Math.min(clock.getDelta(), 1/20); const now = clock.elapsedTime;
   if(L && state){
     if(mode==='play') step(dt);
+    stepWeather(dt, now);
     for(const b of bros) b.mixer.update(dt);
     for(const e of enemies) e.mixer.update(dt);
     for(const b of bouncers) b.mixer.update(dt);
