@@ -154,7 +154,7 @@ try{ Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')); }cat
 const persist = () => { try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch{} };
 
 // ---------- level building ----------
-let L = null, levelGroup = null, statics = [], crates = [], coins = [], gems = [], hearts = [], enemies = [], hazards = [], bouncers = [], signs = [], goal = null;
+let L = null, levelGroup = null, movers = [], statics = [], crates = [], coins = [], gems = [], hearts = [], enemies = [], hazards = [], bouncers = [], signs = [], goal = null;
 let coinMesh = null;
 const tmp = new THREE.Vector3();
 
@@ -185,6 +185,18 @@ function loadLevel(w, l){
   const grassTint = { Green_Light: new THREE.Color(W.grass) };
   levelGroup.add(instanced('Cube_Grass_Single', tiles, grassTint));
   statics = L.ground.map(g => ({ x0:g.x-g.w*T/2, x1:g.x+g.w*T/2, z0:g.z-g.d*T/2, z1:g.z+g.d*T/2, top:g.y, bottom:g.y-2 }));
+  // moving platforms
+  movers = (L.movers||[]).map(m => {
+    const grp = new THREE.Group(); const tilesM = [];
+    for(let ix=0; ix<m.w; ix++) for(let iz=0; iz<m.d; iz++) tilesM.push(M4(-m.w*T/2+T/2+ix*T, -1, m.d*T/2-T/2-iz*T, .893));
+    grp.add(instanced('Cube_Grass_Single', tilesM, grassTint));
+    const u = new THREE.Mesh(new THREE.ConeGeometry(m.w*T*.55, 2.4, 4), under); u.rotation.set(Math.PI, Math.PI/4, 0); u.position.y = -3.1; grp.add(u);
+    const glow = new THREE.Mesh(new THREE.TorusGeometry(m.w*.9, .05, 6, 30), new THREE.MeshBasicMaterial({ color:0xffffff })); glow.rotation.x = Math.PI/2; glow.position.y = -2.1; grp.add(glow);
+    grp.position.set(m.x, m.y, m.z); levelGroup.add(grp);
+    const st = { x0:0, x1:0, z0:m.z-m.d*T/2, z1:m.z+m.d*T/2, top:m.y, bottom:m.y-2, mover:true };
+    statics.push(st);
+    return {...m, grp, st, dx:0};
+  });
   // crates
   crates = L.crates.map(c => ({...c, alive:true}));
   const crateGroup = instanced('Cube_Crate', crates.map(c => M4(c.x,c.y,c.z,.98)));
@@ -417,6 +429,8 @@ function tick(){
 function step(dt){
   state.time += dt; state.inv = Math.max(0, (state.inv||0)-dt); punchCd = Math.max(0, punchCd-dt);
   const b = bros[active], d = BRO[active], p = b.root.position;
+  for(const m of movers){ const nx = m.x + Math.sin(state.time*m.speed + m.ph)*m.amp; m.dx = nx - m.grp.position.x; m.grp.position.x = nx; m.st.x0 = nx - m.w*T/2; m.st.x1 = nx + m.w*T/2;
+    if(b.ground && Math.abs(p.y - m.y) < .05 && p.x > m.st.x0-.4 && p.x < m.st.x1+.4 && p.z > m.st.z0-.4 && p.z < m.st.z1+.4) p.x += m.dx; }
   // input (camera looks towards -z)
   let ix = input.x + ((keys.ArrowRight||keys.KeyD)?1:0) - ((keys.ArrowLeft||keys.KeyA)?1:0);
   let iz = input.z + ((keys.ArrowDown||keys.KeyS)?1:0) - ((keys.ArrowUp||keys.KeyW)?1:0);
@@ -439,6 +453,7 @@ function step(dt){
   const hv = Math.hypot(b.vel.x, b.vel.z);
   if(hv > .6){ const target = Math.atan2(b.vel.x, b.vel.z); let dr = target - b.root.rotation.y; dr = Math.atan2(Math.sin(dr), Math.cos(dr)); b.root.rotation.y += dr*Math.min(1, dt*14); }
   const busy = b.current && ['Punch','HitReact','Jump_Land','Yes'].some(n=>b.actions[n]===b.current) && b.current.isRunning();
+  if(b.ground && hv>5 && Math.random()<dt*14) burst(p.x - b.vel.x*.05, p.y+.08, p.z - b.vel.z*.05, ['#ffffff','#e9dcc5'], 2, 1.6, .12, .35, 2);
   if(!busy){ if(!b.ground) b.play(b.vel.y>0 ? 'Jump' : 'Jump_Idle', .15); else if(hv>4.5) b.play('Run', .15); else if(hv>.7) b.play('Walk', .15); else b.play('Idle', .25); }
   // fell
   if(p.y < -16){ sfx('impact'); state.hearts--; if(state.hearts<=0) state.hearts = 3; updateHUD(); respawn(); hint(t('fell')); }

@@ -37,6 +37,26 @@ function fish(kind, len, tint){
   f.play('Swimming_Normal', 0); return f;
 }
 
+// Bingo's own look: eye sparkles, rosy cheeks, smile, orange spots, and a puff aura.
+function decorateBingo(f){
+  const g = new THREE.Group(); f.inner.add(g); f.deco = g;
+  const E = window.__bingoEye || { x:.36, y:.16, z:.33 };
+  const white = new THREE.MeshBasicMaterial({ color:0xffffff });
+  const blushM = new THREE.MeshBasicMaterial({ color:0xff7aa8, transparent:true, opacity:.75 });
+  const spotM = new THREE.MeshStandardMaterial({ color:0xff7a00, roughness:.5, emissive:0xff5a00, emissiveIntensity:.25 });
+  const mouthM = new THREE.MeshBasicMaterial({ color:0x6b2b12 });
+  f.sparkles = [];
+  for(const sx of [-1,1]){
+    const s1 = new THREE.Mesh(new THREE.SphereGeometry(.055, 12, 8), white); s1.position.set(sx*(E.x+.03), E.y+.06, E.z+.05); g.add(s1);
+    const s2 = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 6), white); s2.position.set(sx*(E.x+.035), E.y-.03, E.z+.1); g.add(s2);
+    f.sparkles.push(s1, s2);
+    const blush = new THREE.Mesh(new THREE.CircleGeometry(.09, 18), blushM); blush.position.set(sx*(E.x+.02), E.y-.12, E.z-.02); blush.rotation.y = sx*Math.PI/2; blush.scale.set(1.3,.7,1); g.add(blush);
+    for(const [dz,dy,r] of [[-.15,.12,.07],[-.35,.02,.06],[-.05,-.1,.05],[-.5,.15,.045],[-.28,-.16,.05]]){ const sp = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), spotM); sp.scale.x = .35; sp.position.set(sx*(E.x+.05 - Math.abs(dz)*.12), E.y+dy-.05, E.z+dz-.1); g.add(sp); }
+  }
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(.07, .014, 6, 16, Math.PI), mouthM); smile.position.set(0, E.y-.22, E.z+.24); smile.rotation.set(0, 0, Math.PI); g.add(smile); f.smile = smile;
+  const aura = new THREE.Mesh(new THREE.SphereGeometry(.75, 24, 16), new THREE.MeshBasicMaterial({ color:0xfff3a0, transparent:true, opacity:0, depthWrite:false, blending:THREE.AdditiveBlending })); g.add(aura); f.aura = aura;
+}
+
 // ---------- particles ----------
 const PMAX = 600; const parts = new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6), new THREE.MeshBasicMaterial({ transparent:true, opacity:.85, depthWrite:false }), PMAX);
 parts.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(PMAX*3),3); parts.count = 0; parts.frustumCulled = false; scene.add(parts);
@@ -50,6 +70,9 @@ function stepParticles(dt){ let n = 0; for(let i=P.length-1;i>=0;i--){ const p =
 const BUB = 70; const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8), new THREE.MeshStandardMaterial({ color:0xffffff, transparent:true, opacity:.35, roughness:.1, metalness:.2, emissive:0x88ccff, emissiveIntensity:.3 }), BUB); bubbles.frustumCulled = false; scene.add(bubbles);
 const bub = Array.from({length:BUB}, () => ({ x:0, y:0, z:0, s:.05+Math.random()*.15, v:.6+Math.random()*1.4 }));
 let shake = 0;
+const rings = [];
+function ring(x,y,color=0xfff3a0){ const m = new THREE.Mesh(new THREE.TorusGeometry(1,.06,8,40), new THREE.MeshBasicMaterial({ color, transparent:true, opacity:.9, depthWrite:false })); m.position.set(x,y,0); scene.add(m); rings.push({m,age:0}); }
+function stepRings(dt){ for(let i=rings.length-1;i>=0;i--){ const r = rings[i]; r.age += dt; const u = r.age/.5; if(u>=1){ scene.remove(r.m); r.m.geometry.dispose(); rings.splice(i,1); continue; } r.m.scale.setScalar(.4+u*3.2); r.m.material.opacity = .9*(1-u); } }
 
 // ---------- audio ----------
 const A = window.BroAudio; let soundOn = true; try{ soundOn = localStorage.getItem('bingo-sound')!=='off'; }catch{}
@@ -91,7 +114,7 @@ function loadLevel(w, l){
     else { const src = ASSETS[d.type==='rock' ? (d.c%2?'Rock_1':'Rock_2') : (d.c%2?'Plant_Large':'Plant_Small')]; const o = src.scene.clone(); o.scale.setScalar(d.type==='rock'? .35*d.s : .5*d.s); o.position.set(d.x, BOTTOM-.3, d.z); group.add(o); }
   }
   // Bingo
-  if(!bingo){ bingo = fish('Puffer', 1.5, { Pufferfish_Main: lin(1.0,.45,.0), Pufferfish_Light: lin(1.0,.95,.75) }); bingo.o.traverse(m=>{ if(m.isMesh && m.material.name==='Pufferfish_Main'){ m.material.emissive = new THREE.Color(0xff8a00); m.material.emissiveIntensity = .35; } }); }
+  if(!bingo){ bingo = fish('Puffer', 1.5, { Pufferfish_Main: lin(1.0,.45,.0), Pufferfish_Light: lin(1.0,.95,.75) }); bingo.o.traverse(m=>{ if(m.isMesh && m.material.name==='Pufferfish_Main'){ m.material.emissive = new THREE.Color(0xff8a00); m.material.emissiveIntensity = .35; } if(m.isMesh && m.material.name==='Pufferfish_Light'){ m.material.emissive = new THREE.Color(0xfff1c8); m.material.emissiveIntensity = .45; } }); decorateBingo(bingo); }
   bingo.root.position.set(2, 0, 0); group.add(bingo.root); bingo.vel = new THREE.Vector3(); bingo.size = 1; bingo.puff = 0; bingo.puffCd = 0; bingo.face = 1;
   // plankton (instanced glowing dots)
   pellets = L.plankton.map(p => ({...p, alive:true}));
@@ -126,7 +149,7 @@ const endT = e => { if(e.pointerId===tid){ tid = null; input.active = false; } }
 $('puff').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); doPuff(); });
 const ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0,0,1), 0), hitP = new THREE.Vector3();
 function screenToWorld(x,y){ ray.setFromCamera(new THREE.Vector2(x/innerWidth*2-1, -(y/innerHeight)*2+1), camera); ray.ray.intersectPlane(plane, hitP); return hitP; }
-function doPuff(){ if(!playing() || bingo.puffCd>0) return; bingo.puff = 1.6; bingo.puffCd = 3.2; sfx('pulse',1); shake = .25;
+function doPuff(){ if(!playing() || bingo.puffCd>0) return; bingo.puff = 1.6; bingo.puffCd = 3.2; sfx('pulse',1); shake = .25; bingo.root.scale.multiplyScalar(.75); ring(bingo.root.position.x, bingo.root.position.y);
   const p = bingo.root.position; burst(p.x,p.y,0,['#ffffff','#bff6ff','#ffe066'],26,6,.12,.6); $('puff').classList.add('cool'); }
 
 // ---------- game ----------
@@ -157,6 +180,7 @@ function step(dt, now){
   const base = [1, 1.25, 1.5][bingo.size-1], puffK = bingo.puff>0 ? 1.75 + Math.sin(now*30)*.04 : 1;
   const sc = bingo.root.scale.x + (base*puffK - bingo.root.scale.x)*Math.min(1, dt*10); bingo.root.scale.setScalar(sc);
   bingo.play(Math.hypot(v.x,v.y)>5 ? 'Swimming_Fast' : 'Swimming_Normal');
+  if(bingo.aura){ bingo.aura.material.opacity += ((bingo.puff>0 ? .28 + Math.sin(now*20)*.08 : 0) - bingo.aura.material.opacity)*Math.min(1, dt*10); bingo.smile.scale.setScalar(bingo.puff>0 ? 1.5 : 1); }
   bingo.o.visible = !(state.inv>0 && Math.floor(state.time*14)%2===0);
   const R = .55*sc;
   // plankton
@@ -231,13 +255,15 @@ function tick(){ const dt = Math.min(clock.getDelta(), 1/20), now = clock.elapse
     const p = bingo.root.position, portrait = innerWidth < innerHeight;
     const zoom = bingo.root.scale.x; const tx = p.x + (portrait? 2 : 4), ty = p.y*.35, tz = (portrait ? 19 : 14) + zoom*3;
     camera.position.x += (tx - camera.position.x)*Math.min(1, dt*3); camera.position.y += (ty - camera.position.y)*Math.min(1, dt*3); camera.position.z += (tz - camera.position.z)*Math.min(1, dt*2);
-    shake *= Math.pow(.02, dt); camera.lookAt(camera.position.x + (Math.random()-.5)*shake, camera.position.y*.6 + (Math.random()-.5)*shake, 0);
+    if(location.hash==='#closeup'){ camera.position.set(p.x+1.2, p.y+.4, 3.2); camera.lookAt(p.x, p.y, 0); } else {
+    shake *= Math.pow(.02, dt); camera.lookAt(camera.position.x + (Math.random()-.5)*shake, camera.position.y*.6 + (Math.random()-.5)*shake, 0); }
     // ambient bubbles around the camera
     bub.forEach((b,i) => { b.y += b.v*dt; b.x += Math.sin(now+i)*dt*.2; if(b.y > TOP+3){ b.y = BOTTOM; b.x = camera.position.x + (Math.random()-.5)*30; } if(Math.abs(b.x-camera.position.x)>22) b.x = camera.position.x + (Math.random()-.5)*30; _m.compose(_v.set(b.x,b.y,b.z), _q, _s.setScalar(b.s)); bubbles.setMatrixAt(i,_m); }); bubbles.instanceMatrix.needsUpdate = true;
     // bubbles trail from Bingo
     if(mode==='play' && Math.random() < dt*8) burst(p.x - bingo.face*.6*bingo.root.scale.x, p.y+.2, 0, ['#ffffff'], 1, .6, .07, 1.2, 1.5);
   }
-  stepParticles(dt);
+  stepParticles(dt); stepRings(dt);
+  if(bingo && bingo.sparkles) bingo.sparkles.forEach((q,i)=>q.scale.setScalar(.85+Math.sin(now*4+i)*.15));
   if(hintT>0){ hintT -= dt; if(hintT<=0) $('hint').classList.remove('show'); }
   if(bannerT>0){ bannerT -= dt; if(bannerT<=0) $('banner').classList.remove('show'); }
   renderer.render(scene, camera); requestAnimationFrame(tick); }

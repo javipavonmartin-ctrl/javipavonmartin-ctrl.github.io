@@ -28,7 +28,7 @@ export function buildLevel(worldIndex, levelIndex){
   const diff = Math.min(1, n/104);                              // 0 easy .. 1 hard
   const early = Math.min(1, n/8);
   const r = rng(1000 + n*7919);
-  const L = { world:worldIndex, level:levelIndex, ground:[], coins:[], gems:[], hearts:[], crates:[], enemies:[], hazards:[], bouncers:[], signs:[], goal:null, start:{x:0,y:0,z:0} };
+  const L = { world:worldIndex, level:levelIndex, movers:[], ground:[], coins:[], gems:[], hearts:[], crates:[], enemies:[], hazards:[], bouncers:[], signs:[], goal:null, start:{x:0,y:0,z:0} };
   const T = 2; // tile size
   let z = 0, y = 0, x = 0;
   const plat = (len, width=3, dy=0, dx=0) => { y += dy; x += dx; const g = {x, z: z - len*T/2, w:width, d:len, y}; L.ground.push(g); const out = {...g, z0:z - T/2, z1: z - len*T + T/2}; z -= len*T; return out; };
@@ -47,6 +47,8 @@ export function buildLevel(worldIndex, levelIndex){
     if(n>=3) pool.push('bouncer');
     if(n>=4) pool.push('enemy','narrow');
     if(W.hazard.length && n>=6) pool.push('hazard','hazard');
+    if(n>=5) pool.push('mover');
+    if(n>=12) pool.push('mover');
     if(n>=10) pool.push('zigzag');
     if(n>=16) pool.push('stairs');
     for(let i=0;i<sections;i++) plan.push(pool[Math.floor(r()*pool.length)]);
@@ -101,6 +103,12 @@ export function buildLevel(worldIndex, levelIndex){
       if(hk==='Hazard_Saw') L.hazards.push({kind:hk, x:p.x, y:p.y+1.4, z:(p.z0+p.z1)/2, range:2.4, speed:1.2+diff*1.6});
       else { L.hazards.push({kind:'Spikes', x:p.x-T, y:p.y, z:(p.z0+p.z1)/2, range:0, speed:0}); L.hazards.push({kind:'Spikes', x:p.x+T, y:p.y, z:(p.z0+p.z1)/2-T*2, range:0, speed:0}); }
       coinsAlong(p,3);
+    } else if(kind==='mover'){
+      // a 2x2 floating platform slides left-right across a wide gap: time the jump
+      const amp = 2.5 + diff*1.5, speed = .9 + diff*.9;
+      z -= T; L.movers.push({x:p.x, z:z - T, w:2, d:2, y:p.y, amp, speed, ph:r()*6});
+      for(let i=0;i<3;i++) L.coins.push({x:p.x, y:p.y+1.4+i*.6, z:z - T});
+      z -= T*2 + T; p = plat(4, 3); coinsAlong(p,2);
     } else if(kind==='zigzag'){
       for(let i=0;i<3;i++){ z -= T*1.2; p = plat(2, 2, 0, i%2? 3:-3); L.coins.push({x:p.x, y:p.y+1.2, z:p.z0-1}); }
     } else if(kind==='stairs'){
