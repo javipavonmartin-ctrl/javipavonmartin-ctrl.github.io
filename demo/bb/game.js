@@ -47,7 +47,7 @@ function instanced(name, matrices, tint){
   const list = [];
   src.traverse(o => { if(o.isMesh){
     let mat = o.material;
-    if(tint && tint[mat.name] !== undefined){ mat = mat.clone(); mat.color = tint[mat.name] instanceof THREE.Color ? tint[mat.name] : new THREE.Color(tint[mat.name]); }
+    if(tint && tint[mat.name] !== undefined){ mat = mat.clone(); mat.color = tint[mat.name] instanceof THREE.Color ? tint[mat.name] : new THREE.Color(tint[mat.name]); if(tint._emis){ mat.emissive = new THREE.Color(tint._emis); mat.emissiveIntensity = .4; } }
     const im = new THREE.InstancedMesh(o.geometry, mat, Math.max(1,matrices.length));
     im.count = matrices.length; im.castShadow = true; im.receiveShadow = true;
     const local = o.matrixWorld.clone();
@@ -182,7 +182,7 @@ function loadLevel(w, l){
     const b3 = new THREE.Mesh(new THREE.BoxGeometry(W1*.28, 1.4, D1*.35), under); b3.position.set(g.x, g.y-5.5, g.z);
     levelGroup.add(b1,b2,b3);
   }
-  const grassTint = { Green_Light: new THREE.Color(W.grass) };
+  const grassTint = { Green_Light: new THREE.Color(W.grass), _emis: W.id==='snow' ? 0x9fb8d8 : W.id==='sky' ? 0x6a5aa8 : null };
   levelGroup.add(instanced('Cube_Grass_Single', tiles, grassTint));
   statics = L.ground.map(g => ({ x0:g.x-g.w*T/2, x1:g.x+g.w*T/2, z0:g.z-g.d*T/2, z1:g.z+g.d*T/2, top:g.y, bottom:g.y-2 }));
   // moving platforms
