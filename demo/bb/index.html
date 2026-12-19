@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#5bb8ff">
+<title>Brobox Brothers · Brobox Studio</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="world"></canvas>
+<div id="touch"></div>
+<div id="pad"><div id="knob"></div></div>
+
+<section id="hud" class="screen hidden">
+  <div class="top">
+    <div class="pill"><span id="hearts"></span></div>
+    <div class="pill coin"><i class="cicon"></i><b id="coins">0</b></div>
+    <div class="pill"><span id="gems"></span></div>
+    <div class="pill lvlpill"><b id="lvl">1-1</b></div>
+    <button id="pauseBtn" class="round" aria-label="Pausa">❚❚</button>
+  </div>
+  <div class="btns">
+    <button id="swap" class="btn swap"><span class="face" id="swapFace">R</span><b id="swapIcon">Rio</b></button>
+    <button id="action" class="btn action" hidden><span>✊</span><b data-t="punch">PUÑO</b></button>
+    <button id="jump" class="btn jump"><span>▲</span><b data-t="jump">SALTAR</b></button>
+  </div>
+  <div id="hint"></div>
+  <div id="banner"><small id="bannerB"></small><b id="bannerA"></b></div>
+</section>
+
+<section id="titleScreen" class="screen hidden">
+  <div class="logo"><small>BROBOX STUDIO</small><h1>BROBOX<span>BROTHERS</span></h1><p data-t="tagline"></p></div>
+  <div class="bottom">
+    <button id="playBtn" class="big" data-t="play">JUGAR</button>
+    <button id="soundBtn" class="round" aria-label="Sonido">♫</button>
+  </div>
+</section>
+
+<section id="mapScreen" class="screen hidden">
+  <div class="maphead"><button id="backBtn" class="round">‹</button><h2 id="mapWorldName"></h2><div class="pill coin"><i class="cicon"></i><b id="mapCoins">0</b></div></div>
+  <div id="worldTabs"></div>
+  <div id="levelGrid"></div>
+</section>
+
+<section id="pauseScreen" class="screen hidden"><div class="card"><h2 data-t="pause">Pausa</h2><button id="resumeBtn" class="big" data-t="resume">SEGUIR</button><button id="quitBtn" class="mid" data-t="quit">SALIR AL MAPA</button></div></section>
+
+<section id="winScreen" class="screen hidden"><div class="card"><h2 id="winTitle">¡Genial!</h2><div id="winStars"></div><div class="pill coin big"><i class="cicon"></i><b id="winCoins">0</b></div>
+  <button id="nextBtn" class="big" data-t="next">SIGUIENTE</button><div class="row"><button id="againBtn" class="mid" data-t="again2">REPETIR</button><button id="mapBtn" class="mid" data-t="map">MAPA</button></div></div></section>
+
+<section id="dailyScreen" class="screen hidden"><div class="card"><h2 data-t="daily">Premio diario</h2><div id="dailyDays"></div><div class="pill coin big"><i class="cicon"></i><b id="dailyAmount">+20</b></div><p data-t="dailyText"></p><button id="dailyOk" class="big" data-t="ok">¡Recoger!</button></div></section>
+
+<div id="loading"><div class="logo"><small>BROBOX STUDIO</small><h1>BROBOX<span>BROTHERS</span></h1></div><div class="bar"><div id="loadingBar"></div></div></div>
+
+<script src="audio.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module" src="game.js"></script>
+</body></html>
