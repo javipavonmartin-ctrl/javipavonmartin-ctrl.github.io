@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b86c4">
+<title>Bingo · Brobox Studio</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="world"></canvas>
+<div id="touch"></div>
+<section id="hud" class="screen hidden">
+  <div class="top">
+    <div class="pill"><span id="hearts"></span></div>
+    <div class="pill grow"><b id="sizeLbl">×1</b><div class="gbar"><div id="growBar"></div></div><b id="eaten">0</b></div>
+    <div class="pill"><span id="pearls"></span></div>
+    <div class="pill lvlpill"><b id="lvl">1-1</b></div>
+    <button id="pauseBtn" class="round">❚❚</button>
+  </div>
+  <button id="puff" class="puffbtn"><span>✸</span><b data-t="puff">HINCHAR</b></button>
+  <div id="hint"></div>
+  <div id="banner"><small id="bannerB"></small><b id="bannerA"></b></div>
+</section>
+<section id="titleScreen" class="screen hidden">
+  <div class="logo"><small>BROBOX STUDIO</small><h1>BINGO</h1><p data-t="tagline"></p></div>
+  <div class="bottom"><button id="playBtn" class="big" data-t="play">JUGAR</button><button id="soundBtn" class="round">♫</button></div>
+</section>
+<section id="mapScreen" class="screen hidden">
+  <div class="maphead"><button id="backBtn" class="round">‹</button><h2 id="mapWorldName"></h2><div class="pill"><i class="shell">●</i><b id="mapCoins">0</b></div></div>
+  <div id="worldTabs"></div><div id="levelGrid"></div>
+</section>
+<section id="pauseScreen" class="screen hidden"><div class="card"><h2 data-t="pause">Pausa</h2><button id="resumeBtn" class="big" data-t="resume">SEGUIR</button><button id="quitBtn" class="mid" data-t="quit">SALIR AL MAPA</button></div></section>
+<section id="winScreen" class="screen hidden"><div class="card"><h2 id="winTitle">¡Genial!</h2><div id="winStars"></div><div class="pill big"><i class="shell">●</i><b id="winCoins">0</b></div>
+  <button id="nextBtn" class="big" data-t="next">SIGUIENTE</button><div class="row"><button id="againBtn" class="mid" data-t="again2">REPETIR</button><button id="mapBtn" class="mid" data-t="map">MAPA</button></div></div></section>
+<section id="dailyScreen" class="screen hidden"><div class="card"><h2 data-t="daily">Premio diario</h2><div id="dailyDays"></div><div class="pill big"><i class="shell">●</i><b id="dailyAmount">+20</b></div><p data-t="dailyText"></p><button id="dailyOk" class="big" data-t="ok">¡Recoger!</button></div></section>
+<div id="loading"><div class="logo"><small>BROBOX STUDIO</small><h1>BINGO</h1></div><div class="bar"><div id="loadingBar"></div></div></div>
+<script>
+window.__bbErr=function(m){var d=document.getElementById('bberr');if(!d){d=document.createElement('div');d.id='bberr';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#fff;color:#c00;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent+=m+'\n'};
+addEventListener('error',function(e){__bbErr('Error: '+(e.message||e)+' '+(e.filename||'')+':'+(e.lineno||''))});
+addEventListener('unhandledrejection',function(e){__bbErr('Error: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason))});
+setTimeout(function(){if(!document.body.classList.contains('ready'))__bbErr('No cargó en 25 s. Navegador: '+navigator.userAgent)},25000);
+</script>
+<script src="audio.js"></script>
+<script type="module" src="game.js"></script>
+</body></html>
