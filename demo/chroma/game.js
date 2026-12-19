@@ -1,0 +1,108 @@
+// Chroma Bloom — Brobox Studio
+(function(){'use strict';
+const $=id=>document.getElementById(id),B=window.Bloom;
+const WN={es:['Isla del Alba','Bosque de Nubes','Laguna de Coral','Desierto de Ámbar','Jardín Boreal','Valle de Jade','Cumbre de Cristal','Islas de la Brisa','Selva de Luciérnagas','Oasis Celeste','Bosque Carmesí','Ciudad de Musgo','Arrecife Lunar','Montaña de Aurora','Corazón del Mundo'],
+en:['Dawn Island','Cloudwood','Coral Lagoon','Amber Desert','Aurora Garden','Jade Valley','Crystal Peak','Breezy Isles','Firefly Forest','Sky Oasis','Crimson Woods','Moss City','Moon Reef','Aurora Mountain','Heart of the World'],
+fr:['Île de l’Aube','Bois des Nuages','Lagon de Corail','Désert d’Ambre','Jardin Boréal','Vallée de Jade','Pic de Cristal','Îles de la Brise','Forêt des Lucioles','Oasis Céleste','Bois Pourpre','Cité de Mousse','Récif Lunaire','Mont Aurore','Cœur du Monde'],
+de:['Morgeninsel','Wolkenwald','Korallenlagune','Bernsteinwüste','Polargarten','Jadetal','Kristallgipfel','Brise-Inseln','Glühwürmchenwald','Himmelsoase','Purpurwald','Moosstadt','Mondriff','Aurorenberg','Herz der Welt'],
+it:['Isola dell’Alba','Bosco di Nuvole','Laguna di Corallo','Deserto d’Ambra','Giardino Boreale','Valle di Giada','Vetta di Cristallo','Isole della Brezza','Selva di Lucciole','Oasi Celeste','Bosco Cremisi','Città di Muschio','Scogliera Lunare','Monte Aurora','Cuore del Mondo'],
+pt:['Ilha da Aurora','Bosque das Nuvens','Lagoa de Coral','Deserto de Âmbar','Jardim Boreal','Vale de Jade','Pico de Cristal','Ilhas da Brisa','Selva dos Vaga-lumes','Oásis Celeste','Bosque Carmesim','Cidade do Musgo','Recife Lunar','Montanha Aurora','Coração do Mundo']};
+const TX={
+es:{tag:'Planta, junta y haz florecer el mundo',play:'JUGAR',next:'Siguiente',undo:'Deshacer',hint:'Pista',restart:'Reiniciar',left:'Semillas',level:'Nivel',win:['¡Precioso!','¡Perfecto!','¡A florecer!','¡Genial!'],nextB:'Siguiente',again:'Repetir',map:'Mapa',lose:'¡Sin semillas!',loseTxt:'Te has quedado sin semillas',plus:'+5 semillas ▶',retry:'Reintentar',daily:'Regalo diario',dailyTxt:'¡Vuelve mañana a por más!',collect:'¡Recoger!',pause:'Pausa',resume:'Seguir',quit:'Salir al mapa',tip1:'Toca una casilla para plantar la semilla',tip2:'Junta 3 o más del mismo color para que florezcan',goals:'Objetivos',go:'¡A plantar!',fog:'Despeja la niebla floreciendo a su lado',root:'Haz florecer las raíces marcadas',rock:'Flores de 4 o más rompen las rocas',joker:'¡Semilla arcoíris! Se vuelve del color que más te ayude',big:'¡Gran flor!',combo:'¡Arcoíris!',noHints:'Mira un vídeo para conseguir pistas',plan:'Mira las próximas semillas y planifica'},
+en:{tag:'Plant, match and make the world bloom',play:'PLAY',next:'Next',undo:'Undo',hint:'Hint',restart:'Restart',left:'Seeds',level:'Level',win:['Lovely!','Perfect!','In bloom!','Great!'],nextB:'Next',again:'Replay',map:'Map',lose:'Out of seeds!',loseTxt:'You ran out of seeds',plus:'+5 seeds ▶',retry:'Retry',daily:'Daily gift',dailyTxt:'Come back tomorrow for more!',collect:'Collect!',pause:'Pause',resume:'Resume',quit:'Back to map',tip1:'Tap a tile to plant the seed',tip2:'Match 3 or more of the same color to bloom',goals:'Goals',go:'Let’s plant!',fog:'Clear the mist by blooming next to it',root:'Bloom on the marked roots',rock:'Blooms of 4 or more break rocks',joker:'Rainbow seed! It becomes the color that helps you most',big:'Big bloom!',combo:'Rainbow!',noHints:'Watch a video to get hints',plan:'Check the next seeds and plan ahead'},
+fr:{tag:'Plante, assemble et fais fleurir le monde',play:'JOUER',next:'Suivante',undo:'Annuler',hint:'Indice',restart:'Recommencer',left:'Graines',level:'Niveau',win:['Magnifique !','Parfait !','En fleurs !','Génial !'],nextB:'Suivant',again:'Rejouer',map:'Carte',lose:'Plus de graines !',loseTxt:'Tu n’as plus de graines',plus:'+5 graines ▶',retry:'Réessayer',daily:'Cadeau du jour',dailyTxt:'Reviens demain !',collect:'Récupérer !',pause:'Pause',resume:'Continuer',quit:'Retour à la carte',tip1:'Touche une case pour planter la graine',tip2:'Assemble 3 graines de même couleur pour fleurir',goals:'Objectifs',go:'On plante !',fog:'Dissipe la brume en fleurissant à côté',root:'Fais fleurir les racines marquées',rock:'4 fleurs ou plus cassent les rochers',joker:'Graine arc-en-ciel !',big:'Grande fleur !',combo:'Arc-en-ciel !',noHints:'Regarde une vidéo pour des indices',plan:'Regarde les prochaines graines'},
+de:{tag:'Pflanze, verbinde und lass die Welt erblühen',play:'SPIELEN',next:'Nächste',undo:'Zurück',hint:'Tipp',restart:'Neustart',left:'Samen',level:'Level',win:['Wunderschön!','Perfekt!','In voller Blüte!','Super!'],nextB:'Weiter',again:'Nochmal',map:'Karte',lose:'Keine Samen mehr!',loseTxt:'Dir sind die Samen ausgegangen',plus:'+5 Samen ▶',retry:'Nochmal',daily:'Tagesgeschenk',dailyTxt:'Komm morgen wieder!',collect:'Abholen!',pause:'Pause',resume:'Weiter',quit:'Zur Karte',tip1:'Tippe auf ein Feld, um den Samen zu pflanzen',tip2:'Verbinde 3 gleiche Farben zum Erblühen',goals:'Ziele',go:'Los geht’s!',fog:'Blühe neben dem Nebel, um ihn zu vertreiben',root:'Lass die markierten Wurzeln erblühen',rock:'Blüten ab 4 zerbrechen Felsen',joker:'Regenbogensamen!',big:'Große Blüte!',combo:'Regenbogen!',noHints:'Video ansehen für Tipps',plan:'Schau dir die nächsten Samen an'},
+it:{tag:'Pianta, abbina e fai fiorire il mondo',play:'GIOCA',next:'Prossimo',undo:'Annulla',hint:'Aiuto',restart:'Ricomincia',left:'Semi',level:'Livello',win:['Bellissimo!','Perfetto!','In fiore!','Grande!'],nextB:'Avanti',again:'Ripeti',map:'Mappa',lose:'Semi finiti!',loseTxt:'Hai finito i semi',plus:'+5 semi ▶',retry:'Riprova',daily:'Regalo del giorno',dailyTxt:'Torna domani!',collect:'Prendi!',pause:'Pausa',resume:'Continua',quit:'Alla mappa',tip1:'Tocca una casella per piantare il seme',tip2:'Unisci 3 semi uguali per farli fiorire',goals:'Obiettivi',go:'Si pianta!',fog:'Dissolvi la nebbia fiorendo accanto',root:'Fai fiorire le radici segnate',rock:'Fiori da 4 rompono le rocce',joker:'Seme arcobaleno!',big:'Grande fiore!',combo:'Arcobaleno!',noHints:'Guarda un video per gli aiuti',plan:'Guarda i prossimi semi'},
+pt:{tag:'Planta, junta e faz o mundo florescer',play:'JOGAR',next:'Seguinte',undo:'Desfazer',hint:'Dica',restart:'Reiniciar',left:'Sementes',level:'Nível',win:['Lindo!','Perfeito!','Em flor!','Ótimo!'],nextB:'Seguinte',again:'Repetir',map:'Mapa',lose:'Sem sementes!',loseTxt:'Ficaste sem sementes',plus:'+5 sementes ▶',retry:'Tentar de novo',daily:'Prémio diário',dailyTxt:'Volta amanhã!',collect:'Recolher!',pause:'Pausa',resume:'Continuar',quit:'Voltar ao mapa',tip1:'Toca numa casa para plantar a semente',tip2:'Junta 3 da mesma cor para florescer',goals:'Objetivos',go:'A plantar!',fog:'Limpa a névoa florescendo ao lado',root:'Faz florescer as raízes marcadas',rock:'Flores de 4 ou mais partem rochas',joker:'Semente arco-íris!',big:'Grande flor!',combo:'Arco-íris!',noHints:'Vê um vídeo para ganhar dicas',plan:'Olha as próximas sementes'}};
+const LG=(navigator.language||'es').slice(0,2),T=Object.assign({},TX.en,TX[LG]||{}),WNAMES=WN[LG]||WN.en;
+document.querySelectorAll('[data-t]').forEach(e=>{const v=T[e.dataset.t];if(typeof v==='string')e.textContent=v});
+const PER=20,NW=15,NLV=PER*NW;
+const WEM=['🌅','☁️','🐠','🏜️','❄️','🎋','💎','🌬️','✨','🏝️','🍁','🏛️','🌙','🌄','❤️'];
+const WBG=['linear-gradient(#c8f3e6,#fff6fb)','linear-gradient(#dff1ff,#f6fbff)','linear-gradient(#ffd9e6,#fff3f7)','linear-gradient(#ffeccc,#fff9ef)','linear-gradient(#e3e6ff,#f6f7ff)','linear-gradient(#d4f5df,#f3fff6)','linear-gradient(#ece2ff,#faf6ff)','linear-gradient(#d3f0ff,#f2fbff)','linear-gradient(#f3f7c9,#fdfff0)','linear-gradient(#cdeff7,#f3fcff)','linear-gradient(#ffd6dc,#fff4f5)','linear-gradient(#dff3d2,#f7fff2)','linear-gradient(#dde6fb,#f6f8ff)','linear-gradient(#f0dcff,#fdf7ff)','linear-gradient(#ffe0cc,#fff6ef)'];
+const A=window.BroAudio;let soundOn=true;const sfx=k=>{if(soundOn&&A)try{A.effect(k)}catch(e){}};
+const KEY='chroma-v1';let save={stars:{},coins:0,hints:3,unlocked:1,daily:'',streak:0,seen:{}};
+try{Object.assign(save,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));$(id).classList.remove('hidden')}
+function modal(h){$('card').innerHTML=h;$('modal').classList.remove('hidden')}
+const closeModal=()=>$('modal').classList.add('hidden');
+let tT;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),1300)}
+const setBg=b=>$('app').style.setProperty('--bg',b);
+(function(){const p=document.querySelector('.petals');for(let i=0;i<16;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.animationDuration=(6+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*10)+'s';p.appendChild(e)}})();
+const LV=[];function getLv(i){if(LV[i])return LV[i];const L=B.makeLevel(i);const r=B.rng(i*131+7);const extra=i<20?3:i<80?2:1;
+ const need=L.targets.map((v,c)=>v?c:-1).filter(c=>c>=0);for(let k=0;k<extra;k++)L.queue.push(need[Math.floor(r()*need.length)]);L.extraN=extra;L.world=Math.floor(i/PER);return LV[i]=L}
+function gemHTML(c){if(c===B.JOKER)return `<div class="gem" style="--a:#ff9cc0;--b:#8fd0ff;background:conic-gradient(#ff6fa3,#ffd23f,#5ee0b0,#5ab8ff,#b07cff,#ff6fa3)">🌈</div>`;const C=B.COLORS[c];return `<div class="gem" style="--a:${C.a};--b:${C.b}">${C.g}</div>`}
+// map
+let scrollW=0;
+function openMap(){show('map');setBg(WBG[0]);$('mapStars').textContent=totalStars();$('mapCoins').textContent=save.coins;const Wd=$('worlds');Wd.innerHTML='';
+ for(let w=0;w<NW;w++){const f=w*PER;let st=0;for(let k=0;k<PER;k++)st+=save.stars['L'+(f+k)]||0;const d=document.createElement('div');d.className='wcard'+(f>=save.unlocked?' locked':'');d.style.background=WBG[w].replace('linear-gradient(','linear-gradient(135deg,#fff 50%,').replace(/,#[0-9a-f]+\)$/,')');
+  d.innerHTML=`<div class="wtop"><span class="em">${WEM[w]}</span><div><b>${WNAMES[w]}</b><small>${T.level} ${f+1}-${f+PER}</small></div><span class="ws">⭐ ${st}/${PER*3}</span></div><div class="lvls"></div>`;const g=d.querySelector('.lvls');
+  for(let k=0;k<PER;k++){const i=f+k,b=document.createElement('button'),s=save.stars['L'+i]||0,lk=i>=save.unlocked;b.className='lv'+(lk?' lock':'')+(i===save.unlocked-1?' cur':'');b.innerHTML=lk?'🔒':`${i+1}<small>${'★'.repeat(s)}</small>`;b.onclick=()=>{if(!lk)start(i)};g.appendChild(b)}
+  Wd.appendChild(d);if(w===scrollW)setTimeout(()=>{const c=d.querySelector('.cur');(c||d).scrollIntoView({block:'center'})},60)}}
+// play
+let L,cur=0,s,hist=[],cellEls=[],busy=false,winsAd=0,S=48,usedHint=false;
+function start(i){cur=i;L=getLv(i);s=B.init(L);hist=[];busy=false;usedHint=false;setBg(WBG[L.world]);show('play');if(soundOn&&A){if(!A.active)A.enable(true);A.setWorld(L.world%8)}
+ $('lvlName').textContent=`${WEM[L.world]} ${T.level} ${i+1}`;$('hints').textContent=save.hints;
+ let st=0;for(let k=0;k<PER;k++)st+=save.stars['L'+(L.world*PER+k)]||0;$('banner').style.setProperty('--gray',Math.max(0,1-st/(PER*2)).toFixed(2));
+ build();render();
+ const feats=[];if(L.fog&&!save.seen.fog)feats.push('fog');if(L.roots&&!save.seen.root)feats.push('root');if(L.cells.some(c=>c.t==='rock')&&!save.seen.rock)feats.push('rock');feats.forEach(f=>save.seen[f]=1);persist();
+ $('tip').textContent=i===0?T.tip1:i===1?T.tip2:i===3?T.plan:feats.length?T[feats[0]]:'';
+ introGoals()}
+function introGoals(){if(cur<2)return;modal(`<h2>${T.goals}</h2><div class="intro">${goalChips()}</div><div class="col"><button class="btn" id="goB" style="font-size:22px;padding:14px 30px">${T.go}</button></div>`);$('goB').onclick=closeModal}
+function goalChips(){let h='';s.left.forEach((v,c)=>{if(L.targets[c])h+=`<span class="goal ${v?'':'done'}" data-g="c${c}"><span class="gi" style="background:linear-gradient(${B.COLORS[c].a},${B.COLORS[c].b})">${B.COLORS[c].g}</span>${v?v:'✓'}</span>`});
+ if(L.fog)h+=`<span class="goal ${s.fog?'':'done'}" data-g="fog"><span class="gi" style="background:#b9c2df">☁️</span>${s.fog||'✓'}</span>`;if(L.roots)h+=`<span class="goal ${s.roots?'':'done'}" data-g="root"><span class="gi" style="background:#c99a6b">🌱</span>${s.roots||'✓'}</span>`;return h}
+function build(){const B0=$('board'),wr=$('boardWrap').getBoundingClientRect();S=Math.floor(Math.min((wr.width-30)/L.W,(wr.height-30)/L.H,64))-5;
+ B0.style.gridTemplateColumns=`repeat(${L.W},${S}px)`;B0.style.gridAutoRows=S+'px';B0.innerHTML='';cellEls=[];
+ for(let i=0;i<L.W*L.H;i++){const e=document.createElement('div');e.className='cell';e.style.setProperty('--s',S+'px');e.onpointerdown=ev=>{ev.preventDefault();tap(i)};B0.appendChild(e);cellEls.push(e)}}
+function render(){s.cells.forEach((c,i)=>{const e=cellEls[i];e.className='cell'+(c.t!=='e'?' '+c.t:'')+(c.root?' root':'')+(c.grown&&c.c<0&&c.t==='e'?' grown':'')+(c.t==='e'&&c.c<0?' ok':'');
+  const want=c.t==='e'&&c.c>=0?c.c:-1;if(+e.dataset.c!==want){e.innerHTML=want>=0?gemHTML(want):'';e.dataset.c=want}if(c.root&&!e.querySelector('.rootic'))e.insertAdjacentHTML('beforeend','<span class="rootic">🌱</span>');if(!c.root){const r=e.querySelector('.rootic');if(r)r.remove()}});
+ $('goals').innerHTML=goalChips();const q=[...s.extra,...L.queue.slice(s.qi)];[0,1,2].forEach(k=>{const el=$('q'+k);el.innerHTML=q[k]!==undefined?gemHTML(q[k]):'';el.classList.toggle('empty',q[k]===undefined)});
+ const left=B.movesLeft(L,s);$('moves').textContent=left;document.querySelector('.pill.mv').classList.toggle('low',left<=2);
+ const tot=L.targets.reduce((a,b)=>a+b,0)+L.fog+L.roots,done=tot-(s.left.reduce((a,b)=>a+b,0)+s.fog+s.roots);$('life').firstElementChild.style.width=(done/tot*100)+'%'}
+function center(i){const r=cellEls[i].getBoundingClientRect(),b=$('boardWrap').getBoundingClientRect();return{x:r.left-b.left+r.width/2,y:r.top-b.top+r.height/2}}
+function petals(x,y,cols,n){const fx=$('fx');for(let k=0;k<n;k++){const p=document.createElement('i');p.className='petal';p.style.background=cols[k%cols.length];p.style.left=x+'px';p.style.top=y+'px';fx.appendChild(p);const a=Math.random()*6.28,d=30+Math.random()*60;
+ p.animate([{transform:'translate(-50%,-50%) rotate(0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+30}px) rotate(${Math.random()*720}deg) scale(.4)`,opacity:0}],{duration:700+Math.random()*500,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>p.remove()}}
+function bigText(txt){const e=document.createElement('div');e.className='combo';e.textContent=txt;$('fx').appendChild(e);e.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-70%) scale(1)',opacity:0}],{duration:1200}).onfinish=()=>e.remove()}
+function tap(i){if(busy||!$('modal').classList.contains('hidden'))return;cellEls.forEach(e=>e.classList.remove('hint'));const prev=B.clone(s);const ev=B.place(L,s,i);if(!ev){const e=cellEls[i];e.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200});sfx('impact');return}
+ hist.push(prev);$('tip').textContent='';busy=true;
+ // show the gem landing
+ const e=cellEls[i];e.innerHTML=gemHTML(ev.color);e.dataset.c=ev.color;const g=e.querySelector('.gem');g.classList.add('pop');sfx('tile');if(navigator.vibrate)try{navigator.vibrate(8)}catch(x){}
+ if(ev.blooms.length){setTimeout(()=>{const C=B.COLORS[ev.color];
+   ev.blooms.forEach((j,k)=>{const c=center(j);setTimeout(()=>{const fl=document.createElement('div');fl.className='flower';fl.textContent=C.f;fl.style.left=c.x+'px';fl.style.top=c.y+'px';$('fx').appendChild(fl);
+     fl.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(-30deg)'},{transform:'translate(-50%,-60%) scale(1.5) rotate(10deg)',offset:.4},{transform:'translate(-50%,-140%) scale(.6)',opacity:0}],{duration:900,easing:'cubic-bezier(.2,.9,.3,1)'}).onfinish=()=>fl.remove();
+     petals(c.x,c.y,[C.a,C.b,'#fff'],10)},k*70)});
+   sfx(ev.blooms.length>=4?'victory':'crystal');if(navigator.vibrate)try{navigator.vibrate([20,30,20])}catch(x){}
+   if(ev.joker){bigText('🌈 '+T.combo);toast(T.joker)}else if(ev.blooms.length>=4)bigText(T.big);if(ev.rocks.length)sfx('smash');
+   setTimeout(()=>{render();const gEl=document.querySelector(`[data-g="c${ev.color}"]`);if(gEl){gEl.classList.add('bump');setTimeout(()=>gEl.classList.remove('bump'),250)}after()},ev.blooms.length*70+380)},260)}
+ else{render();setTimeout(after,120)}}
+function after(){busy=false;if(B.won(L,s))return setTimeout(win,500);if(B.movesLeft(L,s)<=0||!s.cells.some(c=>c.t==='e'&&c.c<0))setTimeout(lose,500)}
+function win(){const left=B.movesLeft(L,s),stars=usedHint?Math.min(2,left>=2?3:left===1?2:1):left>=Math.min(2,L.extraN)?3:left>=1?2:1,k='L'+cur,prev=save.stars[k]||0;save.stars[k]=Math.max(prev,stars);const bonus=stars*5+(prev?0:10)+left*2;save.coins+=bonus;save.unlocked=Math.max(save.unlocked,Math.min(NLV,cur+2));persist();sfx('victory');
+ const b=$('boardWrap').getBoundingClientRect();for(let q=0;q<4;q++)setTimeout(()=>petals(b.width/2,b.height/2,['#ff6fa3','#ffd23f','#5ee0b0','#8fd0ff','#c6a8ff'],30),q*200);
+ setTimeout(()=>{modal(`<div style="font-size:60px">🌸🌻🌿</div><h2>${T.win[Math.floor(Math.random()*4)]}</h2><div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?'on':''}">★</span>`).join('')}</div><p>🪙 +${bonus}</p><div class="col"><button class="btn green" id="dblB">🪙 ×2 ▶</button><button class="btn big" id="nextB">${T.nextB}</button><div class="row"><button class="btn ghost" id="againB">${T.again}</button><button class="btn ghost" id="mapB">${T.map}</button></div></div>`);
+  $('nextB').onclick=()=>{closeModal();cur+1<NLV?start(cur+1):openMap()};$('againB').onclick=()=>{closeModal();start(cur)};$('mapB').onclick=()=>{closeModal();scrollW=L.world;openMap()};
+  $('dblB').onclick=()=>{const b=$('dblB');if(b.disabled)return;b.disabled=true;b.style.opacity=.5;const g=()=>{save.coins+=bonus;persist();toast('🪙 +'+bonus)};window.BroboxAds&&BroboxAds.rewarded?BroboxAds.rewarded(g):g()};
+  if(++winsAd>=3&&window.BroboxAds&&BroboxAds.interstitial){winsAd=0;try{BroboxAds.interstitial()}catch(e){}}},900)}
+function lose(){sfx('impact');modal(`<div style="font-size:60px">🥀</div><h2>${T.lose}</h2><p>${T.loseTxt}</p><div class="col"><button class="btn green" id="pB">${T.plus}</button><button class="btn" id="rB">${T.retry}</button><button class="btn ghost" id="mB">${T.map}</button></div>`);
+ $('pB').onclick=()=>{const g=()=>{const need=s.left.map((v,c)=>v?c:-1).filter(c=>c>=0);const r=B.rng(Date.now()&0xffff);for(let k=0;k<5;k++)s.extra.push(need.length?need[Math.floor(r()*need.length)]:0);closeModal();render()};window.BroboxAds&&BroboxAds.rewarded?BroboxAds.rewarded(g):g()};
+ $('rB').onclick=()=>{closeModal();start(cur)};$('mB').onclick=()=>{closeModal();scrollW=L.world;openMap()}}
+function bestCell(){// heuristic hint: try each empty cell with the current seed
+ let best=-1,bs=-1e9;for(let i=0;i<s.cells.length;i++){const c=s.cells[i];if(c.t!=='e'||c.c>=0)continue;const t=B.clone(s);const ev=B.place(L,t,i);if(!ev)continue;let sc=0;
+  if(B.won(L,t))sc+=1e6;sc+=ev.blooms.length*100+ev.fog.length*60+ev.roots*80+ev.rocks.length*30;
+  if(!ev.blooms.length){const g=B.group(L,t.cells,i,ev.color).length;sc+=(s.left[ev.color]>0?g*20:-g*25);if(B.adj(L.W,L.H,i).some(j=>t.cells[j].t==='e'&&t.cells[j].c>=0&&t.cells[j].c!==ev.color))sc-=8}
+  if(sc>bs){bs=sc;best=i}}return best}
+$('undoBtn').onclick=()=>{if(busy||!hist.length)return;s=hist.pop();render();sfx('swap')};
+$('restartBtn').onclick=()=>{if(!busy)start(cur)};
+$('hintBtn').onclick=()=>{if(busy)return;const go=()=>{const i=bestCell();if(i>=0){usedHint=true;cellEls[i].classList.add('hint');sfx('crystal')}};if(save.hints>0){save.hints--;persist();$('hints').textContent=save.hints;go()}else if(window.BroboxAds&&BroboxAds.rewarded){toast(T.noHints);BroboxAds.rewarded(()=>{save.hints+=2;persist();$('hints').textContent=save.hints;go()})}else go()};
+$('pauseBtn').onclick=()=>{modal(`<h2>${T.pause}</h2><div class="col"><button class="btn big" id="resB">${T.resume}</button><button class="btn ghost" id="quitB">${T.quit}</button></div>`);$('resB').onclick=closeModal;$('quitB').onclick=()=>{closeModal();scrollW=L.world;openMap()}};
+$('playBtn').onclick=()=>{if(soundOn&&A&&!A.active)A.enable(true);scrollW=Math.floor((save.unlocked-1)/PER);openMap()};
+$('mapBack').onclick=()=>{setBg(WBG[0]);show('title')};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;if(A)A.enable(soundOn);$('soundBtn').style.opacity=soundOn?1:.4};
+$('tCoins').textContent=save.coins;
+function daily(){const d=new Date().toISOString().slice(0,10);if(save.daily===d)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);save.streak=save.daily===y?Math.min(7,save.streak+1):1;save.daily=d;const c=5*save.streak;
+ modal(`<div style="font-size:60px">🎁</div><h2>${T.daily}</h2><div class="days">${[1,2,3,4,5,6,7].map(n=>`<div class="${n<=save.streak?'on':''}">${n}<br>🪙${5*n}</div>`).join('')}</div><p>🪙 +${c} · 💡 +1</p><p>${T.dailyTxt}</p><div class="col"><button class="btn big" id="dOk">${T.collect}</button></div>`);
+ $('dOk').onclick=()=>{save.coins+=c;save.hints++;persist();$('tCoins').textContent=save.coins;sfx('crystal');closeModal()}}
+daily();
+addEventListener('resize',()=>{if(L&&!$('play').classList.contains('hidden')){build();cellEls.forEach(e=>e.dataset.c='');render()}});
+if(location.hash==='#test')window.__test={start,tap,sol:()=>L.solution,state:()=>({left:B.movesLeft(L,s),won:B.won(L,s),busy})};
+})();
