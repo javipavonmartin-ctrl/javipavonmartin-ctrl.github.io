@@ -1,5 +1,5 @@
 // Brobox Brothers 1.0 — main engine (three.js)
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { clone as skClone } from './lib/SkeletonUtils.js';
 import { WORLDS, LEVELS_PER_WORLD, buildLevel } from './levels.js';
@@ -12,7 +12,7 @@ const lin = (r,g,b) => new THREE.Color().setRGB(r,g,b, THREE.LinearSRGBColorSpac
 // ---------- renderer / scene ----------
 const canvas = $('world');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio||1, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio||1, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
