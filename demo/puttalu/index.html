@@ -503,12 +503,12 @@ const CHARACTERS=[
 const GIFTS=[30,35,40,45,50,60,90],KEY='brobox.puttalu.v1',VW=440,VH=650,OX=40,OY=62;
 function dateKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function load(){let a;try{a=JSON.parse(localStorage.getItem(KEY)||'null');}catch{};
- const owned=[...new Set([0,...(Array.isArray(a?.owned)?a.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<BALLS.length):[])])],ownedChars=[...new Set([0,...(Array.isArray(a?.ownedChars)?a.ownedChars.filter(i=>Number.isInteger(i)&&i>=0&&i<CHARACTERS.length):[])])],stars={};
+ const owned=[...new Set([0,...(Array.isArray(a?.owned)?a.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<BALLS.length):[])])],ownedChars=[...new Set([0,3,...(Array.isArray(a?.ownedChars)?a.ownedChars.filter(i=>Number.isInteger(i)&&i>=0&&i<CHARACTERS.length):[])])],stars={};
  if(a?.stars&&typeof a.stars==='object')for(const [k,v] of Object.entries(a.stars))if(+k>=1&&+k<=120&&Number.isInteger(v)&&v>=1&&v<=3)stars[k]=v;
  const daily=typeof a?.daily==='string'?a.daily:'',dailyCount=Math.max(0,Math.floor(+a?.dailyCount||(daily?1:0))),record=a?.dailyChallenge;
  const pick=a?.dailyPick,dailyPick=pick&&typeof pick.date==='string'?{date:pick.date,level:C.clamp(Math.floor(+pick.level||1),1,120)}:{date:'',level:0};
  const dailyChallenge=record&&typeof record.date==='string'?{date:record.date,stars:C.clamp(Math.floor(+record.stars||0),0,3),level:C.clamp(Math.floor(+record.level||1),1,120)}:{date:'',stars:0,level:0};
- return{coins:Math.max(0,Math.floor(+a?.coins||0)),stars,unlocked:C.clamp(Math.floor(+a?.unlocked||1),1,120),current:C.clamp(Math.floor(+a?.current||1),1,120),owned,ball:owned.includes(a?.ball)?a.ball:0,ownedChars,character:ownedChars.includes(a?.character)?a.character:0,daily,dailyCount,dailyChallenge,dailyPick,sound:a?.sound!==false};
+ return{coins:Math.max(0,Math.floor(+a?.coins||0)),stars,unlocked:C.clamp(Math.floor(+a?.unlocked||1),1,120),current:C.clamp(Math.floor(+a?.current||1),1,120),owned,ball:owned.includes(a?.ball)?a.ball:0,ownedChars,character:ownedChars.includes(a?.character)?a.character:3,daily,dailyCount,dailyChallenge,dailyPick,sound:a?.sound!==false};
 }
 let p=load(),level=C.levels[Math.min(p.unlocked,p.current)-1],s=C.state(level),theme=C.worlds[level.world],drag=null,aim=null,pointer=null,hint=null,rescueUsed=false,completed=false,rewardedDouble=false,earned=0,particles=[],trail=[],lastFrame=0,acc=0,paused=false,toastTimer,view={scale:1,x:0,y:0},modal='',lastSafe=null,keyboardAngle=-Math.PI/2,keyboardPower=68;
 let dailyMode=false,challengeDay='',skinTab='balls',visual=0,shotAge=0,aceExpected=false,slow=false,shake=0,flash=0,finishDelay=0,heroPos=null,heroAim=0,bursts=[];
@@ -675,7 +675,7 @@ function draw(dt){
  // The golfist stays close to the shot, then walks to the new ball position.
  const goal=s.moving||s.done?lastSafe||s.prev:s,dir=goal.x<82?-1:1,offset=dir===1?-40:40,target={x:goal.x+offset,y:goal.y+7};
  if(!heroPos)heroPos={...target};const move=reduced?1:Math.min(1,dt*8+.035);heroPos.x+=(target.x-heroPos.x)*move;heroPos.y+=(target.y-heroPos.y)*move;
- const pose=s.done?3:s.moving&&shotAge<.42?2:aim?1:0;drawMascot(ctx,heroPos.x,heroPos.y,.99,s.done,visual,pose,dir);
+ const pose=s.done?3:s.moving&&shotAge<.42?2:aim?1:0;drawMascot(ctx,heroPos.x,heroPos.y,.74,s.done,visual,pose,dir);
  if(!s.moving&&!s.done){
   const rr=14+(reduced?0:Math.sin(visual*4)*2);ctx.beginPath();ctx.arc(s.x,s.y,rr,0,TAU);ctx.strokeStyle='#fffffff2';ctx.lineWidth=2;ctx.stroke();const a=aim||hint;
   if(a){const pts=C.guide(level,s,a.dx,a.dy);for(let i=0;i<pts.length;i++){const q=pts[i];ellipse(ctx,q.x+1,q.y+1,3.8,3.8,'#183b4b60');ellipse(ctx,q.x,q.y,i===pts.length-1?3.8:2.6,i===pts.length-1?3.8:2.6,aim?'#ffffffed':'#ffe35a');}
