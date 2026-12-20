@@ -17,7 +17,76 @@ header{height:65px;flex-shrink:0;display:flex;justify-content:space-between;alig
 .loading{position:absolute;inset:0;display:grid;place-items:center;z-index:20;background:radial-gradient(ellipse at 50% 30%,#526b72,#14263e 80%);text-align:center;transition:opacity .2s;color:#fff4d1}.loading[hidden]{display:none}.load-inner{width:min(78%,330px);display:grid;justify-items:center;gap:13px}.load-inner img{width:168px;height:180px;object-fit:contain;filter:drop-shadow(0 8px 8px #071d3088);animation:loadbob 1.6s ease-in-out infinite}.load-inner b{font-size:38px;font-style:italic;letter-spacing:-3px;text-shadow:0 4px #34506b}.load-inner span{font-size:14px;color:#d7e9e9}.load-track{width:100%;height:11px;background:#172e47;border:1px solid #99c1bb88;border-radius:99px;overflow:hidden}.load-track i{height:100%;width:0;display:block;background:linear-gradient(90deg,#a6e376,#ffe69a);border-radius:99px;transition:width .12s}
 @keyframes pop{0%{scale:.5;opacity:.5}75%{scale:1.13;opacity:1}100%{scale:1;opacity:1}}@keyframes loadbob{50%{transform:translateY(-8px)}}@media(max-height:700px){header{height:54px}.logo,.logo img{width:35px;height:35px}.round{min-width:34px;height:34px}.worldbar{padding:4px 10px}.world-icon{height:32px;width:32px}.worldinfo h1{font-size:15px}.challenge-row{padding:4px 8px}.score-row{padding:4px 8px}.footer{padding:3px 9px 6px;gap:3px}.instruction{min-height:21px;font-size:12px}.footnote{display:none}.action{min-height:35px}.panel{padding:13px 12px}.victory-art{height:108px}.win-char{height:100px}}@media(max-width:350px){.brand small{letter-spacing:.6px}.brand b{font-size:19px}.head-actions{gap:3px}.round{min-width:33px;padding:0 3px}.coin-pill{padding:6px}.worldbar{padding:5px 8px}.scorecard{margin-inline:8px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .counter{max-width:37%;white-space:normal;text-align:center;line-height:1.15;font-size:10px}.score-value{gap:4px;font-size:10px}.win-partner{position:absolute;height:125px;max-width:45%;left:10%;bottom:8px;object-fit:contain;filter:drop-shadow(0 5px 5px #0005);z-index:2;animation:pop .5s both}.win-char{transform:translateX(26px)}.win-ball{right:7%}.brand b{white-space:nowrap}.brand small{letter-spacing:1px}@media(max-width:350px){.brand b{font-size:17px}}@media(max-height:700px){.win-partner{height:90px}}
-</style></head>
+</style>set-bottom) + 18px);gap:14px}
+header{text-align:center}header h1{margin:4px 0 0;font-size:40px;font-weight:900;letter-spacing:.5px;text-shadow:0 4px 0 #0a4a52,0 10px 24px rgba(0,0,0,.35)}
+header h1 span{color:#ffe14d}header p{margin:2px 0 0;font-weight:800;opacity:.9}.ball{width:44px;height:44px;animation:bounce 1.4s ease-in-out infinite}
+.cards{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.card{position:relative;border:0;border-radius:28px;overflow:hidden;cursor:pointer;color:#fff;text-align:left;padding:0;box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translateZ(0);transition:transform .15s}
+.card:active{transform:scale(.97)}.card .court{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.65))}
+.card .hero{position:absolute;right:1%;bottom:4%;height:70%;z-index:2;filter:drop-shadow(0 8px 14px rgba(0,0,0,.4));animation:bob 2.4s ease-in-out infinite}
+.card .t{position:absolute;left:18px;bottom:16px;z-index:3}.card h2{margin:0;font-size:38px;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.35)}.card small{display:block;font-weight:800;font-size:15px;opacity:.95}
+.card b{display:inline-block;margin-top:8px;padding:8px 18px;border-radius:99px;background:#ffe14d;color:#3b2a00;font-size:17px;box-shadow:0 4px 0 #c9a400}
+.card.p b{background:#ff6fb1;color:#fff;box-shadow:0 4px 0 #c43c80}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+[dir=rtl] .card .t{left:auto;right:18px;text-align:right}[dir=rtl] .card .hero{right:auto;left:4%}
+</style><script>window.BROBOX_APP={"name": "Racket Pals", "android": "com.brobox.racketpals"};window.BROBOX_ADS={"android": {"rew": "ca-app-pub-7959607486165279/9044690739", "int": "ca-app-pub-7959607486165279/5223021915"}, "ios": {"rew": "ca-app-pub-7959607486165279/9615536373", "int": "ca-app-pub-7959607486165279/7867340434"}}</script><script>
+/* Neutral age screen (Google Play Families / COPPA): under-13 players get child-directed, non-personalised ads. */
+(function(){var TX={es:['¿En qué año naciste?','Aceptar','¡Doble premio! 🎬'],en:['What year were you born?','OK','Double reward! 🎬'],pt:['Em que ano você nasceu?','OK','Prêmio em dobro! 🎬'],fr:['En quelle année es-tu né(e) ?','OK','Double récompense ! 🎬'],de:['In welchem Jahr bist du geboren?','OK','Doppelte Belohnung! 🎬'],it:['In che anno sei nato/a?','OK','Premio doppio! 🎬'],zh:['你是哪一年出生的？','确定','双倍奖励！🎬'],ja:['何年に生まれましたか？','OK','ごほうび2倍！🎬'],ko:['몇 년에 태어났나요?','확인','보상 2배! 🎬'],ar:['في أي سنة وُلدت؟','موافق','مكافأة مضاعفة! 🎬'],ru:['В каком году ты родился?','ОК','Двойная награда! 🎬'],tr:['Hangi yıl doğdun?','Tamam','Çift ödül! 🎬'],id:['Kamu lahir tahun berapa?','OK','Hadiah ganda! 🎬'],hi:['आप किस साल पैदा हुए?','ठीक है','दोगुना इनाम! 🎬']};
+var l=(navigator.language||'en').toLowerCase(),L=/^(es|ca|gl|eu)/.test(l)?'es':/^(in|ms)/.test(l)?'id':TX[l.slice(0,2)]?l.slice(0,2):'en',K='kz_age_kid',done;
+window.__AX=function(k){return TX[L][{ageQ:0,ok:1,claim2:2}[k]]};
+window.__kid=function(){var v=null;try{v=localStorage.getItem(K)}catch(e){}return v!=='0'};/* unknown age = treated as child */
+window.__ageReady=new Promise(function(r){done=r});
+function show(){var v=null;try{v=localStorage.getItem(K)}catch(e){}if(v!==null){done();return}var Y=new Date().getFullYear(),o='<option value="">—</option>';for(var y=Y;y>=Y-100;y--)o+='<option>'+y+'</option>';
+ var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:999;background:rgba(20,15,60,.82);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Baloo 2",system-ui,sans-serif';
+ d.innerHTML='<div style="background:#fff;color:#1b2c8f;border-radius:26px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)"><div style="font-size:54px">🎂</div><p style="font-size:22px;font-weight:800;margin:6px 0 14px">'+TX[L][0]+'</p><select id="__ay" style="width:100%;font:800 24px inherit;padding:10px;border-radius:14px;border:3px solid #c7d2fe;background:#f5f7ff;color:#1b2c8f;text-align:center">'+o+'</select><button id="__ab" disabled style="margin-top:16px;width:100%;min-height:56px;border:0;border-radius:18px;background:#22c55e;color:#fff;font:800 22px inherit;box-shadow:0 6px 0 rgba(0,0,0,.2);opacity:.45">'+TX[L][1]+'</button></div>';
+ document.body.appendChild(d);var s=d.querySelector('#__ay'),b=d.querySelector('#__ab');s.onchange=function(){b.disabled=!s.value;b.style.opacity=s.value?1:.45};
+ b.onclick=function(){if(!s.value)return;var kid=(Y-(+s.value))<13;try{localStorage.setItem(K,kid?'1':'0')}catch(e){}d.remove();done()}}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',show);else show()})();
+
+/* BroboxAds bridge for premium games: window.BroboxAds.rewarded(cb) / .interstitial(). IDs in window.BROBOX_ADS */
+(function(){var CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()),PL=NATIVE?CAP.Plugins:{},OS=NATIVE?CAP.getPlatform():'web',CFG=window.BROBOX_ADS||{},A=PL.AdMob,ready=false,lastInt=0;
+ if(NATIVE&&A&&CFG[OS])(async function(){await window.__ageReady;try{if(OS=='ios'&&!window.__kid()){try{await A.requestTrackingAuthorization()}catch(e){}}
+  await A.initialize(Object.assign({initializeForTesting:false},window.__kid()?{tagForChildDirectedTreatment:true,tagForUnderAgeOfConsent:true,maxAdContentRating:'General'}:{maxAdContentRating:'ParentalGuidance'}));
+  try{var ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}ready=true}catch(e){}})();
+ async function rew(){var id=CFG[OS].rew;var got=false,ls=[];var done=new Promise(function(res){ls.push(A.addListener('onRewardedVideoAdReward',function(){got=true}));ls.push(A.addListener('onRewardedVideoAdDismissed',function(){res()}));ls.push(A.addListener('onRewardedVideoAdFailedToShow',function(){got=true;res()}))});
+  await A.prepareRewardVideoAd({adId:id});await A.showRewardVideoAd();await Promise.race([done,new Promise(function(r){setTimeout(r,90000)})]);ls.forEach(function(p){Promise.resolve(p).then(function(h){h&&h.remove&&h.remove()})});return got}
+ window.BroboxAds={rewarded:function(cb){if(!(NATIVE&&A&&ready&&CFG[OS])){cb();return}rew().then(function(ok){if(ok!==false)cb()}).catch(function(){cb()})},
+  interstitial:function(){var n=Date.now();if(!(NATIVE&&A&&ready&&CFG[OS])||n-lastInt<90000)return;lastInt=n;A.prepareInterstitial({adId:CFG[OS].int}).then(function(){return A.showInterstitial()}).catch(function(){})}};
+})();
+
+/* Brobox: valoración y "Más juegos" (se activan con las pausas entre niveles) */
+(function(){var TX={es:['¿Te gusta %s?','Tu valoración nos ayuda mucho','Valorar ⭐','Ahora no','Más juegos de Brobox','Sudoku, Mahjong, Solitarios y mucho más, gratis','Ver juegos'],
+en:['Enjoying %s?','Your rating helps us a lot','Rate ⭐','Not now','More Brobox games','Sudoku, Mahjong, Solitaire and more, free','See games'],
+pt:['Está gostando de %s?','Sua avaliação nos ajuda muito','Avaliar ⭐','Agora não','Mais jogos Brobox','Sudoku, Mahjong, Paciência e mais, grátis','Ver jogos'],
+fr:['Vous aimez %s ?','Votre avis nous aide beaucoup','Noter ⭐','Plus tard','Plus de jeux Brobox','Sudoku, Mahjong, Solitaire et plus, gratuits','Voir les jeux'],
+de:['Gefällt dir %s?','Deine Bewertung hilft uns sehr','Bewerten ⭐','Später','Mehr Brobox-Spiele','Sudoku, Mahjong, Solitär und mehr – gratis','Spiele ansehen'],
+it:['Ti piace %s?','La tua valutazione ci aiuta molto','Valuta ⭐','Non ora','Altri giochi Brobox','Sudoku, Mahjong, Solitario e altro, gratis','Vedi giochi'],
+zh:['喜欢%s吗？','你的评分对我们很重要','去评分 ⭐','以后再说','更多 Brobox 游戏','数独、麻将、纸牌等，免费畅玩','查看游戏'],
+ja:['%sを楽しんでいますか？','評価がとても励みになります','評価する ⭐','あとで','Broboxのほかのゲーム','数独・麻雀・ソリティアなど無料','ゲームを見る'],
+ko:['%s 재미있나요?','평가가 큰 힘이 됩니다','평가하기 ⭐','나중에','Brobox 게임 더보기','스도쿠, 마작, 솔리테어 등 무료','게임 보기'],
+ar:['هل تستمتع بـ %s؟','تقييمك يساعدنا كثيرًا','قيّم ⭐','ليس الآن','المزيد من ألعاب Brobox','سودوكو وماهجونغ وسوليتير والمزيد مجانًا','عرض الألعاب'],
+ru:['Нравится %s?','Ваша оценка очень помогает','Оценить ⭐','Не сейчас','Ещё игры Brobox','Судоку, маджонг, пасьянсы и другое — бесплатно','Смотреть игры'],
+tr:['%s hoşuna gitti mi?','Puanın bize çok yardımcı olur','Puan ver ⭐','Şimdi değil','Daha fazla Brobox oyunu','Sudoku, Mahjong, Solitaire ve fazlası, ücretsiz','Oyunları gör'],
+id:['Suka %s?','Penilaianmu sangat membantu','Beri nilai ⭐','Nanti saja','Game Brobox lainnya','Sudoku, Mahjong, Solitaire dan lainnya, gratis','Lihat game'],
+hi:['क्या आपको %s पसंद है?','आपकी रेटिंग हमारी बहुत मदद करती है','रेट करें ⭐','अभी नहीं','Brobox के और गेम','सुडोकू, माहजोंग, सॉलिटेयर और भी, मुफ़्त','गेम देखें']};
+var l=(navigator.language||'en').toLowerCase(),L=/^(es|ca|gl|eu)/.test(l)?'es':/^(in|ms)/.test(l)?'id':TX[l.slice(0,2)]?l.slice(0,2):'en',T=TX[L];
+var CAP=window.Capacitor,OS=(CAP&&CAP.getPlatform)?CAP.getPlatform():'web',APP=window.BROBOX_APP||{},WEB='https://javipavonmartin-ctrl.github.io/broboxstudio/';
+function g(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}function s(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function open(u){try{window.open(u,'_blank')}catch(e){location.href=u}}
+function rateUrl(){if(OS=='ios'&&APP.ios)return 'itms-apps://itunes.apple.com/app/id'+APP.ios+'?action=write-review';if(OS=='android'&&APP.android)return 'market://details?id='+APP.android;return null}
+function card(icon,title,sub,ok,no,onOk){var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:998;background:rgba(15,12,45,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:"Baloo 2",system-ui,sans-serif';
+ d.innerHTML='<div style="background:#fff;color:#1b2c8f;border-radius:26px;padding:22px;width:min(340px,100%);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.25)"><div style="font-size:'+(icon.length>2?34:50)+'px;line-height:1;white-space:nowrap">'+icon+'</div><p style="font-size:22px;font-weight:800;margin:8px 0 4px">'+title+'</p><p style="font-size:16px;margin:0 0 16px;color:#4b5a9b">'+sub+'</p><button data-a="1" style="width:100%;min-height:54px;border:0;border-radius:18px;background:#22c55e;color:#fff;font:800 21px inherit;box-shadow:0 6px 0 rgba(0,0,0,.2)">'+ok+'</button><button data-a="0" style="margin-top:10px;width:100%;min-height:44px;border:0;background:none;color:#6b7280;font:700 17px inherit">'+no+'</button></div>';
+ d.addEventListener('click',function(e){var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(a===null&&e.target!==d)return;d.remove();if(a==='1')onOk()});document.body.appendChild(d)}
+window.__broboxPause=function(){var n=+g('bb_pauses','0')+1;s('bb_pauses',String(n));
+ if(g('bb_rated','0')==='0'&&rateUrl()&&(n==4||n==12||n==30)){card('⭐⭐⭐⭐⭐',T[0].replace('%s',APP.name||document.title||'Brobox'),T[1],T[2],T[3],function(){s('bb_rated','1');open(rateUrl())});return true}
+ if(OS!='web'&&n>=6&&n%9==6){card('🎮',T[4],T[5],T[6],T[3],function(){open(WEB)});return true}
+ return false};
+var BA=window.BroboxAds;if(BA&&BA.interstitial){var oi=BA.interstitial;BA.interstitial=function(){if(window.__broboxPause())return;return oi.apply(this,arguments)}}
+})();
+</script>
+
+</head>
 <body><main id="app" class="app">
 <header><div class="brand"><div class="logo"><img id="brandArt" alt=""></div><div><b data-i18n="brand">Racket Pals</b><small data-i18n="subtitle">PÁDEL ANIMAL</small></div></div><div class="head-actions"><div class="coin-pill" data-i18n-aria="coins" aria-label="Monedas"><span class="coin">✦</span><strong id="coins">0</strong></div><button id="dailyBtn" class="round" data-i18n-aria="dayMenu" aria-label="Regalo y reto diario"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2"/><path d="M3 10V7h18v3M12 7v14M12 7C5 7 6 1 10 3l2 4m0 0c7 0 6-6 2-4z"/></svg><i class="dot" id="dailyDot"></i></button><button id="collectionBtn" class="round" data-i18n-aria="collection" aria-label="Colección"><img id="collectionIcon" alt=""></button><button id="soundBtn" class="round" data-i18n-aria="mute" aria-label="Silenciar sonido"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4z"/><path id="soundWave" d="M16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button></div></header>
 <div class="worldbar"><div class="worldwrap"><div class="world-icon"><img id="worldIcon" alt=""></div><div class="worldinfo"><small id="worldNum"></small><h1 id="worldName"></h1></div></div><button class="navbtn" id="mapBtn"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zm6-2v16m6-14v16"/></svg><span data-i18n="map">Mapa</span></button></div>
