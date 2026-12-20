@@ -329,9 +329,9 @@ function planeSprite(c,x,y,size,color,vehicle,pilot,pose,roll,time,paint=0,rival
  let vi=F.vehicleNames.indexOf(vehicle);if(vi<0)vi=0;let bank=pose===2?1:pose===3?2:0,im=art.vehicles[vi*3+bank]||art.vehicles[vi*3];c.save();c.translate(x,y);c.rotate(roll);const height=vehicle==='balloon'?size*1.12:size*.91;
  if(ready(im)){if(paint>0)c.filter='hue-rotate('+((paint*52+vi*12)%360)+'deg) saturate(1.13)';drawFit(c,im,-size*.53,-height*.55,size*1.06,height);c.filter='none';}
  if(vehicle==='plane'){c.save();c.translate(0,-size*.28);c.rotate(time*27);ellipse(c,0,0,size*.22,size*.012,'#e7f6ff8c');c.restore();}
- if(vehicle==='heli'){ellipse(c,0,-height*.37,size*.43,size*.012,'#d7f3ff70');}
+ if(vehicle==='heli'){const ry=-height*.37;c.save();c.globalAlpha=.32;ellipse(c,0,ry,size*.5,size*.07,'#e9f7ff');c.globalAlpha=1;for(let k=0;k<2;k++){const a=time*38+k*Math.PI/2,w=Math.abs(Math.cos(a))*size*.52+size*.03;c.save();c.translate(0,ry);c.globalAlpha=.85;ellipse(c,0,0,w,size*.016,k?'#f4f9ff':'#5d6c7a');c.restore();}c.restore();}
  // Pilot image in the cabin, plus a subtle polished canopy highlight.
- let p=art.pilots[pilot]?.[pose]||art.pilots[pilot]?.[1];if(ready(p)&&!rival){let ps=vehicle==='balloon'?size*.26:size*.18;let srcH=p.naturalHeight*.48, srcW=Math.min(p.naturalWidth,srcH*.98);c.drawImage(p,(p.naturalWidth-srcW)/2,0,srcW,srcH,-ps/2,vehicle==='balloon'?height*.20:-height*.30,ps,ps);}
+ let p=art.pilots[pilot]?.[pose]||art.pilots[pilot]?.[1];if(ready(p)&&!rival){let ps=vehicle==='balloon'?size*.17:size*.18;let srcH=p.naturalHeight*.48, srcW=Math.min(p.naturalWidth,srcH*.98);c.drawImage(p,(p.naturalWidth-srcW)/2,0,srcW,srcH,-ps/2,vehicle==='balloon'?height*.25:-height*.30,ps,ps);}
  c.restore();
 }
 const extraIndex={'0:1':1,'1:1':2,'1:2':47,'2:1':3,'2:2':46,'3:1':8,'3:2':4,'4:1':9,'5:1':10,'6:1':11,'6:2':45,'7:1':7,'8:1':5,'9:1':12,'10:1':13,'11:1':14,'12:1':15,'13:1':16,'14:1':17,'15:1':18,'16:1':19,'17:1':20,'18:1':21,'19:1':22,'20:1':23,'21:1':24,'22:1':25,'23:1':26,'24:1':27,'25:1':28,'26:1':29,'27:1':30,'28:1':31,'29:1':32,'30:1':33,'31:1':34,'32:1':35,'33:1':36,'34:1':37,'35:1':38,'36:1':39,'37:1':40,'38:1':41,'39:1':42,'40:1':6};
