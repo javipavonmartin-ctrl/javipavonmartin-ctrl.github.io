@@ -2,7 +2,7 @@
 (function(){
 'use strict';
 const $ = id => document.getElementById(id);
-const LV = MOCHI_LEVELS, RS = MOCHI_RESTAURANTS, PER = 6;
+const LV = MOCHI_LEVELS, RS = MOCHI_RESTAURANTS, PER = 12;
 const FLAGS = ['🇯🇵','🇮🇹','🇲🇽','🇫🇷','🇹🇭','🇪🇸','🇰🇷','🇮🇳','🇧🇷','🇹🇷'];
 const TINT = ['#ffd1dc','#ffe2b3','#ffc2a1','#d6e4ff','#c9f2d2','#ffd3a8','#e3d4ff','#ffcfa0','#c8f5c1','#c7e6ff'];
 const CUSTS = ['🐼','🐰','🐻','🦊','🐱','🐨','🐯','🐸','🐷','🐹','🐧','🦁'];
