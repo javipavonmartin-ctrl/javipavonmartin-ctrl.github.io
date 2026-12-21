@@ -67,11 +67,11 @@ ac.resume().catch(()=>{})
 }
 function musicFor(k){
 if(!ac)return
-crowd??=new Audio(assets.tribune);crowd.loop=true;crowd.volume=.63
+crowd??=new Audio(assets.tribune);crowd.loop=true;crowd.volume=.38
 if(save.audio&&k==='match')crowd.play().catch(()=>{});else crowd.pause()
 bed.gain.setTargetAtTime(save.audio&&k==='match'?.037:0,ac.currentTime,.12)
 if(!save.audio){music?.pause();return}
-if(k!==tune||k==='goal'){let old=music;if(old){let fade=setInterval(()=>{if(old.volume<=.04){old.pause();clearInterval(fade)}else old.volume-=.04},24)}tune=k;music=new Audio(assets[k]);music.loop=k!=='goal'&&k!=='victory';music.volume=k==='match'?.34:.46}
+if(k!==tune||k==='goal'){let old=music;if(old){let fade=setInterval(()=>{if(old.volume<=.04){old.pause();clearInterval(fade)}else old.volume-=.04},24)}tune=k;music=new Audio(assets[k]);music.loop=k!=='goal'&&k!=='victory';music.volume=k==='match'?.18:.26}
 music.play().catch(()=>{})}
 function sound(k){
 if(!ac||!save.audio||testing)return
@@ -110,7 +110,7 @@ if(p.r)actionPose(p,'receive',13)
 else{actionPose(p,'catch',35);say(31);sound('save');talk(3,owner)}
 }
 function reset(side=0){
-tx=800;tz=366;velX=velZ=reach=pan=0;span=564;previous={x:800,y:410}
+tx=800;tz=366;velX=velZ=reach=pan=0;span=618;previous={x:800,y:410}
 for(let n of nets){n.geo.attributes.position.array.set(n.verts);n.geo.attributes.position.needsUpdate=true}
 team=[]
 for(let j of [0,1])[[54,410],[344,246],[344,574],[583,414],[j===side?765:653,410],[658,110],[658,710]].forEach(([x,y],r)=>{
@@ -151,15 +151,15 @@ actionPose(p,p.r?'wind':'throw',pending.delay)
 }
 function strike(p,k,power,aim){
 let shot=k==='shot'||k==='head',high=k==='cross',f=dir(p.j)
-if(!p.j&&save.kid)aim=0;let q=shot?{x:p.j?-8:1608,y:410+(p.j?(random()-.5)*(310-155*diff):(abs(aim)<.15?(p.y<410?1:-1)*60:aim*82))}:selectReceiver(p,high)
+if(!p.j&&save.kid)aim=0;let q=shot?{x:p.j?-8:1608,y:410+(p.j?(random()-.5)*(310-155*diff):(abs(aim)<.15?(p.y<410?1:-1)*71:aim*77))}:selectReceiver(p,high)
 b.super=shot&&meter[p.j]>=100;b.hue=(p.club*7+p.r)*47
 if(b.super){meter[p.j]=0;power=1;sound('goal');sparks(p.x,p.y,25,gold)}
-let len=dist(b,q),speed=shot?(b.super?31:12+power*13):high?11.8:11.2
+let bank=!shot&&!high&&!p.j&&kind!==4&&abs(sy)>.81&&((sy<0&&b.y<260)||(sy>0&&b.y>560)),ty=bank?(sy<0?18:1622)-q.y:q.y;let len=D(b.x-q.x,b.y-ty),speed=shot?(b.super?31:12+power*13):high?11.8:11.2
 let time=shot?Math.max(3,len/speed):high?cap(len/speed,42,70):cap(len/speed,12,70)
 let travel=(1-Math.pow(.996,time))/.004
 b.spin=shot?(p.j?sin(t):aim)*.023:0
-b.v=(q.x-b.x+(shot?0:q.v*7))/travel;b.w=(q.y-b.y+(shot?0:q.w*6))/travel-b.spin*time*.5
-b.l=high?time*.163:shot?Math.min(time*.15,5.1)+.64:1.04;b.free=7;b.shot=shot;b.power=power;b.cross=high;b.from=p.id
+b.v=(q.x-b.x+(shot?0:q.v*7))/travel;b.w=(ty-b.y+(shot?0:q.w*6))/travel-b.spin*time*.5
+if(bank)b.w*=1.09;p.passKick=!shot;b.l=high?time*.163:shot?Math.min(time*.15,5.1)+.64:1.04;b.free=7;b.shot=shot;b.power=power;b.cross=high;b.from=p.id
 p.f=Math.sign(b.v)||f;actionPose(p,k==='head'?'head':p.r?'kick':'throw',19)
 if(shot){stats.shots[p.j]++;talk(6,p);if(!p.j)buzz(19);shake=power*4;sound('near')}
 else {stats.passes[p.j]++;talk(1,p);if(!p.j)user=q}
@@ -213,7 +213,7 @@ p.x-=u*m*h;p.y-=v*m*h;q.x+=u*m*(2-h);q.y+=v*m*(2-h)
 if(pass===0){
 let force=cap(((p.v-q.v)*u+(p.w-q.w)*v*.292)*.64,0,4)
 p.v-=u*force;q.v+=u*force;p.w-=v*force;q.w+=v*force
-if(force>2.7){if(!p.a)actionPose(p,'bump',10);if(!q.a)actionPose(q,'bump',10);sound('step')}
+if(force>3.32&&!p.a&&!q.a&&p!==owner&&q!==owner&&p.r&&q.r){actionPose(p,'down',23);p.stun=24;sparks(p.x,p.y,11,gold)}if(force>2.7){if(!p.a)actionPose(p,'bump',10);if(!q.a)actionPose(q,'bump',10);sound('step')}
 }}
 p.x=cap(p.x,9,1591);p.y=cap(p.y,6,814)}
 }
@@ -273,7 +273,14 @@ b.x+=b.v;b.y+=b.w;b.w+=b.spin;b.spin*=.976;b.v*=.996;b.w*=.996
 b.z+=b.l;b.l-=.33
 if(b.z<0){if(b.l<-2)sound('step');b.z=0;b.l=abs(b.l)>.86?-b.l*.48:0;b.v*=.983;b.w*=.983}
 if(b.free)b.free--
-if(b.y<0||b.y>820){setPiece(1-last.j,b.x,b.y,32);return}
+function rebound(key,v,limit){
+ let far=b[key]>limit/2,f=far?-1:1,impact=abs(b[v])
+ b[key]=cap(far?2*limit-b[key]:-b[key],1,limit-1)
+ b[v]=f*Math.max(.95,impact*.854);b.spin*=-.48
+ b.free=4
+ if(impact>1){sound('step');sparks(b.x,b.y,9,sky);shake=Math.max(shake,Math.min(3,impact*.14))}
+}
+if(b.y<9||b.y>811){b.y-=9;rebound('y','w',802);b.y+=9}
 if(b.x<=0||b.x>=1600){
 let side=Number(b.x>=1600),off=abs(b.y-410)
 if(abs(off-95)<11&&b.z<=98||off<96&&abs(b.z-89)<8){
@@ -283,11 +290,10 @@ goalSide=1-side;scorer=last.j===goalSide?last:nearest(b,p=>p.j===goalSide)
 score[goalSide]++;talk(score[goalSide]>score[1-goalSide]&&trailed[goalSide]?7:2,scorer);if(score[goalSide]>score[1-goalSide])trailed[1-goalSide]=true;b.x=side?1640:-40;shake=12;phase=0;charge=0
 if(!save.replay){tx=scorer.x;tz=scorer.y-44;previous={x:tx,y:scorer.y}}mode=save.replay?'replay':'celebrate';clearKeys();sound('goal');buzz([45,65,75]);musicFor('goal');return}
 if(b.shot)talk(10,last)
-if(last.j===side)setPiece(1-side,side*1600,b.y<410?0:820,33)
-else setPiece(side,side?1510:90,410,34)
+rebound('x','v',1600);b.shot=false;b.super=false
 return}
 if(!b.free){
-let q=nearest(b,p=>!p.stun&&!['down','slide'].includes(p.move)&&dist(p,b)<(p.r?39:p.move==='dive'?62:47)&&b.z<(p.r?68:90))
+let q=nearest(b,p=>!p.stun&&!['down','slide'].includes(p.move)&&dist(p,b)<(p.r?39:p.j&&b.shot?(save.kid?25:34):p.move==='dive'?62:47)&&b.z<(p.r?68:90))
 if(!q)return
 if(!q.r&&b.shot){
 stats.saves[q.j]++;meter[q.j]=Math.min(100,meter[q.j]+42)
@@ -323,9 +329,9 @@ if(owner){
 let p=owner;p.age++
 let dirX=p.f,dirY=0
 if(p===user&&(sx||sy)){dirX=sx;dirY=sy}
-let length=34+sin(p.walk*.11)*6
+let length=32+10*Math.pow(.5+.5*sin(p.walk*.084),2)
 b.x=cap(p.x+length*dirX,2,1598);b.y=cap(p.y+length*dirY,2,818)
-b.z=p.move==='catch'?34:restart?.id===32?67:0
+b.z=p.move==='catch'?34:abs(sin(p.walk*.084))*Math.min(3,D(p.v,p.w))
 }else travel()
 if(!testing){records.push(snap());if(records.length>150)records.shift();trails.unshift({...b});if(trails.length>9)trails.pop()}
 if(kind===4){
@@ -367,6 +373,33 @@ let c=cut(k,i),w=h*cap(c.width/c.height,.49,2.55)*sx
 g.save();g.translate(x,y);g.scale(f,1);g.rotate(tilt)
 if(alt)g.filter='hue-rotate(86deg)'
 g.drawImage(c,-w/2,-h,w,h);g.restore()}
+save.stickers??=[]
+let binder=0,prize=-1
+const albumName=()=>'Cromos|Stickers|Vignettes|Sammelbilder|Figurine|Figurinhas|Наклейки|Kartlar|بطاقات|कार्ड|Kartu|カード|카드|球星卡'.split('|')[save.lang]
+function collectCard(){
+ prize=-1
+ if(kind===4||save.stickers.length>=28)return
+ for(let i=0;i<28;i++){
+ let n=(clubs[0]*7+6+i*11)%28
+ if(!save.stickers.includes(n)){save.stickers.push(n);prize=n;break}}
+}
+function stickers(){
+ board(albumName()+'   '+save.stickers.length+' / 28')
+ let j=binder
+ text(names[j],640,152,42,colors[j])
+ for(let r=0;r<7;r++){
+ let n=j*7+r,x=r<4?304+r*224:416+(r-4)*224,y=r<4?309:544,ok=save.stickers.includes(n)
+ let c=ok?colors[j]:'#416480'
+ box(x-97,y-109,194,218,23,ok?'#123960':'#072442',c,4)
+ text('#'+(n+1),x-64,y-83,19,c)
+ if(ok){
+ person('act'+j,r*7+5,x,y+58+sin(time*.06+r)*4,150)
+ text(players[j][r],x,y+82,23,white,172)
+ text('✦',x+70,y-80,22+sin(time*.1)*5,gold)}
+ else text('?',x,y,70,c)}
+ btn(102,404,103,84,'‹',()=>binder=(binder+3)%4)
+ btn(1178,404,103,84,'›',()=>binder=(binder+1)%4)
+}
 let league=0,stageKey='',stageData,result,award,paid,day,mission,entered=0,from='home'
 function go(m){if(m!=='play')silence();mode=m;buttons=[];clearKeys();entered=time;musicFor(m==='play'?'match':'menu')}
 function openMode(k){
@@ -397,7 +430,7 @@ a.end=kind===1?a.round===3:result<1||a.round===2
 a.won=a.end&&(kind===1?a.order[0]===clubs[0]:result===1)
 if(a.won)award+=110
 if(a.end)delete save.progress[stageKey];else save.progress[stageKey]=a}
-bonus();save.coins+=award;persist();go('result');if(result>0)musicFor('victory');talk(9,last)
+collectCard();bonus();save.coins+=award;persist();go('result');if(result>0)musicFor('victory');talk(9,last)
 if(!testing)try{window.BroboxAds?.interstitial?.()}catch{}}
 function reward(){
 if(paid||claimBusy)return;claimBusy=true
@@ -421,10 +454,11 @@ btn(x,y,337,68,label+(owned?'   ✓':'   ● '+cost),()=>{
 if(!owned&&save.coins<cost)return
 if(!owned)save.coins-=cost;fn();persist()},owned?2:save.coins>=cost?1:0)}
 function menu(){
-if(mode==='home'){
+if(mode==='stickers'){stickers()}else if(mode==='home'){
 g.drawImage(img.Portada,0,0,1280,720)
 for(let i=0;i<32;i++)oval((i*179+time*.23)%1280,(i*139+time*.56)%720,2.4,1.4,i%2?gold:sky)
 coins()
+btn(1081,562,316,64,albumName()+'   '+save.stickers.length+'/28',()=>{binder=clubs[0];go('stickers')},2)
 btn(1081,644,316,64,X(4)+'  •  '+(save.streak||0),()=>go('gifts'),1)
 btn(266,328,433,74,L(0),()=>openMode(0),1)
 ;[1,2,3,5,39,4].forEach((v,i)=>btn(153+i%2*222,420+Math.floor(i/2)*94,208,72,L(v),()=>{
@@ -472,6 +506,7 @@ text(score.join('  –  '),640,174,81)
 if(kind===1)a.order.forEach((j,i)=>text((i+1)+'   '+names[j]+'    '+a.points[j]+'   ('+(a.gd[j]>0?'+':'')+a.gd[j]+')',640,258+43*i,28,colors[j]))
 else {text(L(11)+'   '+stats.shots.join('   /   '),640,289,27);text(L(10)+'   '+stats.passes.join('   /   '),640,352,27)}
 text(L(41)+'   +'+award*(paid?2:1),640,478,36,gold)
+if(prize>=0)btn(251,539,301,58,'★ +1  '+players[Math.floor(prize/7)][prize%7],()=>{binder=Math.floor(prize/7);go('stickers')},1)
 btn(1030,539,300,58,X(8),()=>go('summary'))
 if(!paid)btn(640,554,294,60,window.BroboxAds?.rewarded?L(29):'● ×2',reward,2)
 btn(432,646,318,64,L(25),()=>go('home'))
@@ -693,7 +728,7 @@ a.fillStyle='white';a.fillText('FOOTBALL  ANIMALS',596,94)
 a.fillStyle='#ffae52';a.fillText('///  '+names[clubs[1]].toUpperCase(),1568,94)
 let texA=tex(c);texA.wrapS=T.RepeatWrapping;texA.repeat.x=3
 return new T.MeshBasicMaterial({map:texA})}
-let fans3=[],boardMat
+let fans3=[],rails=[],boardMat
 function stands(x,z,rot,len){
 let root=new T.Group();world.add(root);root.position.set(x,0,z);root.rotation.y=rot
 block(0,18,0,len,36,13,0x10385e,root)
@@ -721,6 +756,15 @@ let fanMat
 function stadium(){
 ground();goal(0,-1);goal(1600,1)
 boardMat=banner();fanMat=new T.MeshBasicMaterial({map:tex(img.Fans),alphaTest:.79,side:T.DoubleSide})
+function rail(x,z,len,r,h){
+ let group=new T.Group();world.add(group);group.position.set(x,0,z);group.rotation.y=r
+ block(0,h/2,0,len,h,6,0x0b2548,group)
+ let mat=boardMat.clone();rails.push(mat);mat.map=boardMat.map.clone();mat.map.repeat.x=Math.max(1,Math.round(len/390));mat.map.needsUpdate=true
+ add(new T.PlaneGeometry(len,h-2),mat,0,h/2,3.2,group)
+ block(0,h,0,len,2,7,0x5fffe3,group)
+ for(let i=0;i<=len;i+=100)block(i-len/2,h/2,0,2,h,7,0xffcb49,group)}
+rail(800,-4,1600,0,25);rail(800,824,1600,Math.PI,12)
+for(let z of [157,663]){rail(-4,z,314,Math.PI/2,20);rail(1604,z,314,-Math.PI/2,20)}
 stands(800,-73,0,1960);stands(-156,410,Math.PI/2,970);stands(1756,410,-Math.PI/2,970)
 for(let x of [0,1600])for(let z of [0,820]){
 rod(x,0,z,x,49,z,1.15,0xffd334)
@@ -820,7 +864,7 @@ function outfit(club,r,style,frame,act,back=false){
  if(rigs.has(key))return rigs.get(key)
  let c=document.createElement('canvas');c.width=320;c.height=340
  let a=c.getContext('2d'),[main,shade,dark,trim]=strips[style],head=heads[club*7+r]
- let angle=frame*Math.PI/6,s=sin(angle),walk=act==='run',arms=act==='yay',fall=act==='down',slide=act==='slide',kick=act==='kick',keep=act==='dive',num=[1,3,5,8,10,7,9][r]
+ let angle=frame*Math.PI/12,s=sin(angle),walk=act==='run',arms=act==='yay',fall=act==='down',slide=act==='slide',kick=act==='kick',keep=act==='dive',num=[1,3,5,8,10,7,9][r]
  let fur=['#854525','#265ac4','#f19342','#40394b','#a34219','#ca6a20','#71778c','#649325','#b64d16','#fae6d4','#9d512d','#bbc4e5','#f19828','#775381','#353449','#fc6696','#fff0e0','#262139','#8844a9','#a58dae','#ffc444','#8ec522','#193564','#a45129','#8795b8','#d39132','#f29122','#99d617'][club*7+r]
  function grad(x,w,A,B){
  let u=a.createLinearGradient(x,0,x+w,0);u.addColorStop(0,B);u.addColorStop(.4,A);u.addColorStop(.72,A);u.addColorStop(1,B);return u}
@@ -834,8 +878,8 @@ function outfit(club,r,style,frame,act,back=false){
  if(act==='head')a.scale(.94,1.02)
  function leg(d){
  let bend=walk?.92*s*d-.26:-d*.24
- if(kick&&d>0)bend=-1.52
- if(act==='wind'&&d>0)bend=.64
+ if(kick&&d>0)bend=-.3-1.42*sin(.36+frame*.27)
+ if(act==='wind'&&d>0)bend=.25+.055*frame
  if(slide)bend=-.77
  a.save();limb(18*d,-98,bend,39,39,dark,shade)
  pill(-19,26,38,5,2,trim,null)
@@ -888,17 +932,20 @@ function model(p,id){
  bill.visible=shadow.visible=contact.visible=!p.out
  if(p.out)return
  let refMan=id===14,j=refMan?0:p.club,r=refMan?1:p.r,f=refMan?1:p.f||1,speed=D(p.v||0,p.w||0),running=speed>.45
- let u=(p.walk||t)*.042,frame=Math.floor(u*12/6.283)%12,a=p.move||(running?'run':'idle'),hop=running?abs(sin(u))*6:1.6*sin(.08*t+id),rot=(p.lean||0)*f
+ let u=(p.walk||t)*.042,frame=Math.floor(u*24/6.283)%24,a=p.move||(running?'run':'idle'),hop=running?abs(sin(u))*6:1.6*sin(.08*t+id),rot=(p.lean||0)*f
  let back=!refMan&&p.w<-.77&&abs(p.w)>abs(p.v)*.7
- let h=refMan?49:r?68:74
+ let h=refMan?44:r?61:66
  if(refMan){a=restart?'yay':'run';frame=Math.floor(t/5)%12;hop=restart?abs(sin(t*.13))*8:0}
  if(a==='head')hop=38*sin(Math.PI*p.a/p.total)
  if(a==='dive'){hop=36*sin(Math.PI*p.a/p.total);f=Math.sign(p.w)||f}
  if(p.dash)rot+=sin(p.dash*.43)*.35
- if(p.brake)rot-=f*.16
+ if(p.brake){let s=sin(Math.PI*p.brake/14);rot-=f*.39*s;hop+=3*s}
+ if(a==='down'||a==='bump'){let u=1-p.a/p.total;hop+=abs(sin(6.283*u))*(1-u)*28;rot+=sin(u*6.283)*.48}
+ if(a==='kick'||a==='wind'){frame=Math.round((1-p.a/p.total)*(p.passKick?5:10));rot+=sin(frame*.31)*(p.passKick?.12:.29)}
+ if(a==='receive')rot-=.21*sin(p.a*.24)
  if(mode==='celebrate'&&!refMan){
  if(p.j===goalSide){
- a='yay';frame=Math.floor(phase/4)%12
+ a='yay';frame=Math.floor(phase/2)%24
  let z=7*j+r,k=phase*(.071+.007*(z%7))
  hop=abs(sin(k))*(14+z%5*7)
  if(p===scorer||p.id===scorer.id){
@@ -908,7 +955,7 @@ function model(p,id){
 ;[rot,hop]=signature(z,k)
  if(z%5===1)f=sin(k)>0?1:-1}
  }else a='bump'}
- let src=outfit(j,r,refMan?4:uniform(p.j,r),a==='run'||a==='yay'?frame:0,a,back)
+ let src=outfit(j,r,refMan?4:uniform(p.j,r),['run','yay','kick','wind'].includes(a)?frame:0,a,back)
  if(refMan)src=cut('keeper',20+Math.floor(t/8)%3)
  let texture=bill.material.map
  if(!texture){texture=bill.material.map=tex(src);texture.generateMipmaps=false;texture.minFilter=T.LinearFilter}
@@ -918,7 +965,7 @@ if(back)f=1
  bill.material.rotation=-rot
  bill.center.y=.5
  bill.position.set(p.x,h*.5+hop,p.y)
- bill.scale.set(h*.95,h,1)
+ let turn=p.brake?sin(Math.PI*p.brake/14):0;bill.scale.set(h*.95*(1-.28*turn),h*(1-.09*turn),1)
  shadow.position.set(p.x+13,.24,p.y-7);shadow.scale.set(h*1.35,h*.52,1);shadow.rotation.z=.43;shadow.material.opacity=.69
  contact.position.set(p.x,.39,p.y);contact.scale.set(52,26,1);contact.material.opacity=max(.13,.88-hop*.023)
 }
@@ -933,7 +980,7 @@ function signature(z,u){
  [.34*a,31*b],[.21*sin(u*3),12*h],[a*.33,42*b], [6.28*cap((phase-15)/73,0,1),28*h],
  [.63*a,9*b],[6.28*cap((phase-9)/33,0,1),55*h],[.23*a,27*b],
  [.38*a,28+14*b],[-.39*b,36*h],[.2*a,61*h]][z]}
-let tx=800,tz=410,span=602,pan=0,previous={x:800,y:410},velX=0,velZ=0,reach=0
+let tx=800,tz=410,span=618,pan=0,previous={x:800,y:410},velX=0,velZ=0,reach=0
 function camera(){
 let f=mode==='intro'?{x:800,y:640-Math.min(introTick,100)*2.2}:mode==='celebrate'?{x:scorer.x+34,y:scorer.y}:b,dx=f.x-previous.x,dz=f.y-previous.y
 previous={x:f.x,y:f.y}
@@ -941,7 +988,7 @@ velX+=.105*(cap(dx,-24,24)-velX);velZ+=.105*(cap(dz,-23,23)-velZ)
 let long=!owner&&D(b.v,b.w)>7&&!b.shot
 reach+=((long||restart?1:0)-reach)*.095
 let area=cap((abs(f.x-800)-458)/222,0,1)
-let target=mode==='celebrate'?440:564+reach*128-area*42
+let target=mode==='celebrate'?440:618+reach*128-area*42
 span+=(target-span)*.068
 let X=cap(f.x+velX*9+area*(f.x>800?42:-42),66,1545),Z=cap(f.y+velZ*9-44,10,715)
 tx+=cap((X-tx)*.087,-26,26);tz+=cap((Z-tz)*.098,-31,31)
@@ -1108,7 +1155,33 @@ Mulai!|Para satwa datang!|Bola bergulir!|Operan bagus!|Pas di kaki!|Sentuhan hal
 킥오프!|동물들이 온다!|시작합니다!|멋진 패스!|발밑으로!|부드러운 터치!|골!|그물 속으로!|엄청난 한 방!|선방!|번개 같은 반응!|자석 장갑!|골대!|골대가 흔들려요!|골대에 얼음 좀!|반칙!|발톱 조심!|아프겠어요!|슛!|힘껏!|준비합니다!|역전!|뒤집었어요!|다시 앞서갑니다!|전반 종료!|숨 좀 돌리죠!|라커룸으로!|경기 종료!|마지막 휘슬!|멋진 경기!|봤어요?|겨우요, 치타 같네요!|여우처럼 영리해요!|곰도 박수를 쳐요!
 开球！|小动物们登场！|比赛开始！|好传球！|传到脚下！|轻巧一碰！|球进了！|直入网窝！|好一记重击！|精彩扑救！|反应真快！|磁铁手套！|门柱！|球门在颤抖！|给门柱冰敷吧！|犯规！|收起爪子！|真疼！|射门！|全力一击！|准备起脚！|逆转！|反超了！|再次领先！|中场休息！|喘口气！|回更衣室！|比赛结束！|终场哨响！|精彩的比赛！|你看见了吗？|差一点，快得像猎豹！|狐狸真机灵！|连熊都鼓掌了！`.split('\n').map(s=>s.split('|'))
 let spoken={},dialog=[],speaker=0,lastTalk=-500
-function silence(){window.speechSynthesis?.cancel();dialog=[]}
+let mic,duckUntil=0
+function silence(){
+ dialog=[];duckUntil=0
+ if(mic){mic.gain.setTargetAtTime(0,ac.currentTime,.009);mic=null}}
+function chatter(a){
+ if(!ac||!save.audio||!save.voice||a.said||testing)return
+ a.said=true
+ let now=ac.currentTime,q=a.who,big=a.id===2||a.id===7,count=big?10:Math.min(9,4+Math.floor(a.v.length/6))
+ mic??=ac.createGain();mic.connect(ac.destination)
+ let bus=mic
+ for(let i=0;i<count;i++){
+ let n=(i*3+a.v.charCodeAt(i%a.v.length)+a.id)%7
+ let t=now+i*(q?.12:.092),sustain=big&&i===count-1
+ let dur=sustain?.48:(q?.108:.085),f=(q?141:271)+n*(q?12:19)+(big?45:0)
+ let o=ac.createOscillator(),v=ac.createGain()
+ o.type='sawtooth';o.frequency.setValueAtTime(f*.78,t);o.frequency.exponentialRampToValueAtTime(f*1.14,t+.028)
+ o.frequency.exponentialRampToValueAtTime(f*(sustain?.59:i%2?.9:1.26),t+dur)
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.32,t+.012);v.gain.exponentialRampToValueAtTime(.001,t+dur)
+ for(let hz of [[690,390,540,820][n%4],[1230,2080,1560,1110][n%4]]){
+ let bq=ac.createBiquadFilter();bq.type='bandpass';bq.frequency.value=hz*(q?.85:1.25);bq.Q.value=3.3;o.connect(bq).connect(v)}
+ v.connect(bus);o.start(t);o.stop(t+dur+.01);duckUntil=t+dur+.1}}
+setInterval(()=>{
+ if(!music||music.paused)return
+ let duck=ac&&ac.currentTime<duckUntil
+ music.volume+=((duck?.046:tune==='match'?.18:.26)-music.volume)*(duck?.6:.19)
+ if(crowd)crowd.volume+=((duck?.17:.38)-crowd.volume)*.36
+},40)
 function phrases(id,p,idx=save.lang){
 let l=lines[idx],name=players[p.club][p.r],club=names[p.club],duo=names[clubs[0]]+' · '+names[clubs[1]]
 return l.slice(id*6,id*6+6).flatMap(v=>[v+' '+(id===0?duo:id>=8?score.join(' – '):name)+'!',(id===0?duo:id>=8?score.join(' – '):club)+'! '+v])}
@@ -1118,7 +1191,6 @@ function talk(id,p){
  if([1,6].includes(id)&&time<turnEnd+(id===1?145:20))return
  if(id===1&&time-lastTalk<245)return
  lastTalk=time;silence()
- let lang=langs[save.lang],engine=window.speechSynthesis,voices=engine?.getVoices().filter(v=>v.localService&&v.lang.toLowerCase().startsWith(lang))||[]
  let l=lines[save.lang],j=jokes[save.lang],seq=[],n=spoken[id]=(spoken[id]??-1)+1
  let index=[0,1,2,3,4,5,6,7,0,0,8,9][id]*4
  if(id<10&&((id===8||id===9)||n%2===1)){
@@ -1131,21 +1203,19 @@ function talk(id,p){
  seq.push(j[k],j[k+1])
  if(id===2||id===7)seq[0]=players[p.club][p.r]+' · '+names[p.club]+'! '+seq[0]
  if(id===0)seq[0]=names[clubs[0]]+' · '+names[clubs[1]]+'! '+seq[0]}
- if(seq[0]===previousLine)seq[0]=names[p.club]+'! '+seq[0]
+ seq=seq.map(v=>v.length>33?v.split('! ').pop():v);if(seq[0]===previousLine)seq[0]=names[p.club]+'! '+seq[0]
  let at=time
  seq.forEach((v,i)=>{
  let who=i%2,dur=Math.max(97,Math.min(153,v.length*4))
  dialog.push({v,who,at,dur,id});at+=dur;previousLine=v
- if(!save.voice||!voices.length)return
- let line=new SpeechSynthesisUtterance(v);line.voice=voices[who%voices.length];line.lang=line.voice.lang
- line.rate=who?1.03:1.24;line.pitch=who?.8:1.56;line.volume=.94;engine.speak(line)})
+ })
  turnEnd=at
  if([2,4,5,7,10].includes(id))cartoon(id)
 }
 function captions(){
  let a=dialog.find(q=>q.at<=time&&time<q.at+q.dur)
  if(!a||mode==='pause')return
- let age=time-a.at,miss=a.id===10||a.id===4,goal=a.id===2||a.id===7
+ chatter(a);let age=time-a.at,miss=a.id===10||a.id===4,goal=a.id===2||a.id===7
  let frame=miss&&age<49?5:goal&&age<37?4:age>75&&a.who?6:[0,1,2,1,3,2,0,1][Math.floor(age/5)%8]
  let full=['half','result','summary'].includes(mode)
  let y=full?648:mode==='intro'?67:mode==='replay'?97:mode==='celebrate'?203:165
@@ -1154,7 +1224,14 @@ function captions(){
  if(full){x=74;y=mode==='result'?167:210;w=110}
  let z=goal?abs(sin(age*.11))*16:sin(age*.16)*4
  if(full){box(14,y-50,181,173,23,navy,c);sprite('tv',a.who*8+frame,103,y+38-z,82);text(a.who?'Pip':'Luz',103,y+58,16,c);text(a.v,103,y+93,21,white,163);return}
- box(x-48,y-48,103,103,27,navy,c,3);sprite('tv',a.who*8+frame,x+3,y+50-z,98,1,sin(age*.2)*.038)
+ box(x-48,y-48,103,103,27,navy,c,3);let fall=miss?sin(Math.PI*cap(age/68,0,1)):0,leap=a.id===3?sin(Math.PI*cap(age/50,0,1)):0
+ g.save();g.translate(x+3,y-z+fall*37-leap*26);g.rotate(-fall*1.68+leap*.94+sin(age*.2)*.05)
+ sprite('tv',a.who*8+frame,0,50,98);g.restore()
+ if((goal||miss||leap)&&age<55&&!a.who){
+ for(let i=0;i<12;i++){
+ g.save();g.translate(x+sin(i*4.2)*(18+age*1.6),y+age*age*.057-age*(2+i%4*.52));g.rotate(age*.19+i)
+ oval(0,0,3,10,[gold,sky,'#ff7460'][i%3]);g.restore()}
+ if(goal&&age<49){g.save();g.translate(boardW/2,232);g.rotate(-.08);g.shadowColor=navy;g.shadowBlur=12;text(save.lang===0?'¡GOOOOL!':L(30),0,0,92+sin(age*.27)*16,gold,590);g.restore()}}
  box(x+62,y-37,w,77,22,'#fffdf4f7',c,3)
  text(a.who?'Pip':'Luz',x+62+w/2,y-17,17,a.who?'#983407':'#00736f')
  text(a.v,x+62+w/2,y+13,22,navy,w-16)}
@@ -1197,7 +1274,8 @@ function setupPark(){
 park.value=venue;light.color.set([0xffeed2,0xffbb81,0xa6c9ff][venue])
 world.fog.color.set([0xafd9ec,0xffbb83,0x101946][venue]);world.background.copy(world.fog.color)
 boardMat.map.dispose();let m=banner();boardMat.map=m.map;m.dispose()
-tx=800;tz=410;span=564;reach=pan=velX=velZ=0;previous={x:800,y:410}}
+for(let mat of rails){mat.map.image=boardMat.map.image;mat.map.needsUpdate=true}
+tx=800;tz=410;span=618;reach=pan=velX=velZ=0;previous={x:800,y:410}}
 function lineup(){match();setupPark();mode='intro';introTick=0;entrance();talk(0,user)}
 function entrance(){
 let n=++introTick
@@ -1318,9 +1396,9 @@ let count=k===1?3:k===2?2:1
 for(let i=0;i<count;i++){schedule();match();score=[3,0];finish()}
 check('competition '+k,k===3?mode==='result':stageData.won)}
 kind=0;match();foul(team[8],team[1]);foul(team[8],team[1]);check('red',team[8].out)
-match();owner=null;b.y=-1;travel();check('throw-in',restart?.id===32)
-match();owner=null;b.x=-1;b.y=100;travel();check('corner',restart?.id===33)
-match();owner=null;b.x=1601;b.y=100;travel();check('goal kick',restart?.id===34)
+match();owner=null;b.y=12;b.w=-9;travel();check('bank pass',!restart&&b.w>7&&b.y>=9)
+match();owner=null;b.x=5;b.v=-7;b.w=-12;b.y=11;travel();check('double rebound',!restart&&b.v>0&&b.w>0)
+match();owner=null;b.x=1598;b.v=13;b.y=100;travel();check('end wall',!restart&&b.v<0)
 match();owner=null;b.x=1594;b.v=14;b.y=315;travel();check('post',b.v<0)
 save.replay=true;match();owner=null;b.x=1601;travel();for(let i=0;i<318;i++)step();check('5.3s replay',mode==='celebrate')
 save.replay=false;match();owner=null;b.x=1601;travel();check('replay off',mode==='celebrate')
