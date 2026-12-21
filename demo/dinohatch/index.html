@@ -65,8 +65,8 @@ button,select{margin:.46cqw;border:.16cqw solid #a2edce94;color:#fffae7;backgrou
 .gold{background:linear-gradient(#ffdf65,#ff9e36);color:#39211c;border-color:#fff1b1;box-shadow:0 .42cqw #9a451c;font-size:2.2cqw;font-weight:950}
 .home .gold{width:76%;min-height:6cqw;font-size:2.75cqw}.corner{position:absolute;right:2%;top:2%}
 .row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}.wide{width:86%}.cards{display:grid;grid-template-columns:repeat(5,1fr);margin:1cqw 0}.cards button{font-size:2.3cqw;padding:.7cqw;min-height:8cqw}.badges{font-size:1.5cqw;color:#ffdb78}.mini{height:2.5cqw;vertical-align:middle}.friend{height:9cqw}.park{display:grid;grid-template-columns:repeat(11,1fr)}.park img{width:100%;height:6.4cqw;object-fit:contain;cursor:pointer}.bg{background-size:cover;background-position:center}
-.ctrl{position:absolute;width:8cqw;height:8cqw;bottom:2.3cqw;pointer-events:auto;font-size:3.3cqw;border-radius:50%;background:#092739a6;border:.23cqw solid #fff9;box-shadow:none;touch-action:none;padding:0}.ctrl.pressed{background:#ffb438;color:#09303c}.pause{top:1.5cqw;right:1.4cqw;font-size:2cqw;width:4.6cqw;height:4.6cqw;min-height:0}.hint{position:absolute;top:7cqw;max-width:70%;padding:.55cqw 1.7cqw;border-radius:2cqw;background:#082f43df;font-size:1.54cqw;pointer-events:none}
-#rotate{display:none}@media(orientation:portrait){#rotate{display:block;font-size:11vw;position:absolute;top:7vh}.ctrl:not(.pause){transform:scale(1.18)}}
+.ctrl{position:absolute;width:10.5cqw;height:10.5cqw;bottom:2cqw;pointer-events:auto;font-size:4.6cqw;font-weight:900;color:#fff;text-shadow:0 .2cqw .4cqw #0009;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2f7f9be6,#0b3348e6);border:.4cqw solid #fff;box-shadow:0 .5cqw 1.4cqw #000a,inset 0 .3cqw .6cqw #ffffff55;touch-action:none;padding:0}.ctrl.pressed{background:radial-gradient(circle at 35% 30%,#ffd46b,#ff9d1f);color:#09303c;transform:scale(1.08)!important}.pause{top:1.5cqw;right:1.4cqw;font-size:2cqw;width:4.6cqw;height:4.6cqw;min-height:0}.hint{position:absolute;top:7cqw;max-width:70%;padding:.55cqw 1.7cqw;border-radius:2cqw;background:#082f43df;font-size:1.54cqw;pointer-events:none}
+#rotate{display:none}@media(orientation:portrait){#rotate{display:block;font-size:11vw;position:absolute;top:7vh}.ctrl:not(.pause){transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <main><canvas width="1280" height="720"></canvas><div id="ui"></div><div id="veil"></div></main><div id="rotate">↻ ▭</div>
@@ -692,7 +692,7 @@ function show(m){
  let html='',panel='';let home=btn('home',tr(11))
  if(m==='play'){
  let ctrl=(k,t,x)=>'<button class="ctrl" data-k="'+k+'" style="left:'+x+'%">'+t+'</button>'
- ui.innerHTML=btn('pause','❚❚','ctrl pause')+'<div class="hint" hidden></div>'+((matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints)&&!auto?ctrl('l','←',2)+ctrl('r','→',12)+ctrl('up','↑',68)+ctrl('down','↓',78)+ctrl('hold','⤴',88):'')
+ ui.innerHTML=btn('pause','❚❚','ctrl pause')+'<div class="hint" hidden></div>'+((matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints)&&!auto?ctrl('l','←',2)+ctrl('r','→',14.5)+ctrl('up','↑',61)+ctrl('down','↓',73.5)+ctrl('hold','⤴',86):'')
  nowHint=-1;return}
  if(m==='home'||m==='age'||m==='park'||m==='map'){
  ui.style.backgroundImage='linear-gradient(90deg,#06212f61,#061f3112),url("'+media[m==='map'?'panorama_'+areas[map]:'cover']+'")';ui.style.backgroundSize='cover';ui.style.backgroundPosition='center'}
