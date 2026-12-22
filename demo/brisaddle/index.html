@@ -108,22 +108,22 @@ function horse(x,y,w,h,r,frame,air=0){
 function make(n){
  let rand=rng(n*3991),k=n/200,w=(n-1)/25|0,step=0,obs=[],x=620
  for(let j=0;j<12+Math.floor(k*16);j++){x+=465+rand()*360-k*75;obs.push({x,type:Math.floor(rand()*6),h:38+rand()*24+25*k})}
- return {n,w,obs,x:0,y:0,vy:0,boost:well>=75?2.3:0,wait:well>=75?2.3:0,len:x+550,sp:255+k*169,life:3,cp:0,shoes:0,hits:0,elapsed:0,race:n%5==0,drain:0}}
-function jump(){if(game.y==0){game.vy=692+S.horse%6*7;note(260,.23,.043,761);puff(W*.245,425,6)}}
+ return {n,w,obs,x:0,y:0,vy:0,boost:well>=75?2.3:0,wait:well>=75?2.3:0,len:x+550,sp:300+k*185,life:3,cp:0,shoes:0,hits:0,elapsed:0,race:n%5==0,drain:0}}
+function jump(){if(game.y==0){game.vy=692+S.horse%6*7;note(260,.23,.043,761);puff(W*.335,425,6)}}
 function run(){if(game.wait<=0){game.boost=1.6;game.wait=5;note(190,.42,.063,817)}}
 function touch(x,y,kind){if(mode=='play'&&!kind)jump()
  if(mode=='stable'&&kind!=2&&Math.abs(x-M)<172&&y>108&&y<350&&S.own.includes(pick)){puff(x,y,3);acted=time;care=1;S.well=well=Math.min(100,well+2)}}
 function step(d){
  let a=game;a.elapsed+=d;a.boost-=d;a.wait-=d;a.drain-=d
  let prev=a.x;a.x+=d*a.sp*(a.boost>0?1.19:1)*(a.drain>0?.51:1)
- if(Math.floor(prev/54)!=Math.floor(a.x/54)&&!a.y){note(99,.079,.062,54);puff(W*.28-98,422+rise(a.x)*.31,2,'#ffdea6')}
- a.y+=a.vy*d;a.vy-=1810*d;if(a.y<=0){if(a.vy< -410)puff(W*.235,416,10);a.y=a.vy=0}
+ if(Math.floor(prev/54)!=Math.floor(a.x/54)&&!a.y){note(99,.079,.062,54);puff(W*.37-98,422+rise(a.x)*.31,2,'#ffdea6')}
+ a.y+=a.vy*d;a.vy-=1810*d;if(a.y<=0){if(a.vy< -410)puff(W*.325,416,10);a.y=a.vy=0}
  if(!a.cp&&a.x>=a.len/2){a.cp=a.len/2;call();puff(M,200,30)}
  for(let o of a.obs){if(o.x<prev||o.x>a.x||o.done)continue
  o.done=true
- if(a.y<o.h){a.life--;a.hits++;a.drain=.76;call(0);puff(W*.235,374,24,pink)
+ if(a.y<o.h){a.life--;a.hits++;a.drain=.76;call(0);puff(W*.325,374,24,pink)
  if(a.life==0){a.x=a.cp;a.y=a.vy=0;a.life=3;a.elapsed=a.x/a.sp;a.shoes=0;for(let b of a.obs)if(b.x>a.x)b.done=false;return}}
- else{a.shoes++;if(!o.paid){o.paid=true;earn(2)}note(897,.19,.04,1220);puff(W*.235,268,16);if(a.shoes%5==0){slow=.65;whinny();call(2)}}}
+ else{a.shoes++;if(!o.paid){o.paid=true;earn(2)}note(897,.19,.04,1220);puff(W*.325,268,16);if(a.shoes%5==0){slow=.65;whinny();call(2)}}}
  if(a.x>=a.len){if(!testing){S.well=well=Math.max(0,well-25);save()}let ok=!a.race||a.elapsed*a.sp*(.97+.052*a.n/200)<a.len;if(ok){whinny();for(let i=0;i<6;i++)puff(W*i/5,270,24,[mint,pink,gold][i%3])}finish(ok,3-Math.min(2,a.hits))}}
 function scenery(w,x){
  let width=Math.max(W,1620),off=x*.13%width
@@ -134,7 +134,7 @@ function scenery(w,x){
  for(let i=0;i<W/36+2;i++){let xx=i*36-x%36;box(xx,430+9*Math.sin((Math.floor(x/36)+i)*45),19,3,'#864e3c36')}
  for(let j=0;j<W/26+3;j++){let i=Math.floor(x*1.38/26)+j,u=j*26-(x*1.38)%26;box(u,490+27*Math.sin(i),12,8,i%3?cream:gold)}}
 function render(){
- let a=game,live=['play','pause','end'].includes(mode),X=W*.28
+ let a=game,live=['play','pause','end'].includes(mode),X=W*.37
  c.save();if(live){let dy=a.y*.85; c.scale(1,1+dy/420)}scenery(live?a.w:mode=='stable'?1:0,live?a.x:time*23)
  if(mode=='home'){
  let x=M*.58
@@ -161,7 +161,7 @@ function render(){
  box(W*.674,74,W*.39,12,ink);box(W*.479+a.x/a.len*W*.195,74,W*.39*a.x/a.len,9,gold);box(W-110,45,190,49,ink);txt('♥'.repeat(a.life),W-154,44,24);shoe(W-94,42,11);txt(a.shoes,W-52,44,26)
  if(a.race){box(W-110,100,191,39,ink);txt(tr(18)+'  '+(a.x>=a.elapsed*a.sp*(.97+.052*a.n/200)?'1 / 2':'2 / 2'),W-110,100,21)}
  if(mode=='play'){btn(tr(14)+(a.wait>0?' '+Math.ceil(a.wait):''),126,476,198,66,run,'#ffe899dd');btn('↑ '+tr(13),W-126,476,207,74,jump,'#99ffe6ec')}}
-function rise(x){return 29*Math.sin(x/292)+12*Math.sin(x/116)}
+function rise(x){return 44*Math.sin(x/292)+16*Math.sin(x/116)}
 function whinny(){for(let i=0;i<11;i++){let f=i?623-24*i+(i%2)*62:317;note(f,.164,.043,i?f*.89:653,i*.075,'triangle');note(2*f,.13,.017,1.88*f,i*.075)}}
 function shoe(x,y,r){c.save();c.translate(x,y);c.lineCap='round';for(let [s,k] of [[.85,ink],[.56,gold],[.17,cream]]){c.beginPath();c.arc(0,0,r,-.84,Math.PI+.84);c.strokeStyle=k;c.lineWidth=s*r;c.stroke()}for(let j of [0,1,2,3,4])box(r*Math.cos(j*.785),r*Math.sin(j*.785),r*.23,r*.23,ink);c.restore()}
 function path(a,X){
@@ -170,7 +170,7 @@ function path(a,X){
  c.beginPath();c.moveTo(0,560);for(let x=0;x<W+14;x+=12)c.lineTo(x,floor(x)+dy);c.lineTo(W+12,560);c.fillStyle=color;c.fill()}
  for(let j=0;j<W/21+2;j++){let i=Math.floor(a.x/21)+j,x=21*j-a.x%21,y=floor(x);box(x,y+21+10*Math.sin(i),14,4,'#a452313f');box(x,y+58+9*Math.sin(i*9),8,7,i%3?cream:gold)}
  for(let z of [a.len/2,a.len]){let x=X+z-a.x,y=floor(x);box(x,y-108,7,210,ink);box(x+35,y-190,73,45,pink);shoe(x+35,y-190,11)}
- for(let i=0;i<(a.race?2:1);i++){
+ for(let i=0;i<(a.race?3:2);i++){
  let delta=a.elapsed*a.sp*(.97+.052*a.n/200-.008*i)-a.x+(i?-238:0)+97*Math.sin(a.elapsed*1.1+i)*Math.min(1,(a.len-a.x)/550)
  let x=X+delta;if(x<-155||x>W+155)continue
  let o=a.obs.find(o=>Math.abs(o.x-a.x-delta)<152),jump=o?110*(1-((o.x-a.x-delta)/152)**2):0
@@ -183,7 +183,7 @@ function path(a,X){
  if(o.type==3){for(let j of [-1,0,1]){box(x+29*j,425-o.h*.45,43,o.h,j?'#477332':'#668d26');box(x+29*j,431-o.h,32,14,'#a2d349');box(x+29*j,440-o.h,9,9,pink)}}
  if(!o.done)shoe(x,269+7*Math.sin(time*5),17);c.restore()}
  let y=floor(X),w=413+Math.min(1,a.y/100)*18
- box(X,y,218-a.y*.51,14,'#60391b57')
+ box(X,y,218-a.y*.51,14,'#60391b57');if(a.boost>0){for(let k=0;k<9;k++){let yy=150+((k*67+Math.floor(a.x*1.7))%300);box(((k*173-a.x*3)%W+W)%W,yy,90+k%3*40,4,'#ffffff9e',2)}}
  horse(X,y-a.y,w,S.horse,S.rider,a.y>0?a.vy>0?2:4:a.x/20,-a.vy*.00031+(rise(a.x+45)-rise(a.x-45))*.007)
 }
 
